@@ -9,145 +9,243 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23C4A24E'/%3E%3Crect x='46' y='22' width='8' height='56' rx='2' fill='%230B0B10'/%3E%3Crect x='26' y='38' width='48' height='8' rx='2' fill='%230B0B10'/%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 
   :root {
-    --accent: #8B2F2F; --accent-soft: rgba(139,47,47,0.08);
-    --bg: #F4F1EB; --card: #EBE7E0; --card-strong: #E3DED5;
+    --accent: #8B2F2F; --accent-soft: rgba(139,47,47,0.07); --gold: #A07E2C;
+    --bg: #EFEBE3; --tile: #F7F4EE; --tile-2: #EDE9E1;
     --text: #2A2520; --text-mid: #4F4A44; --text-dim: #6B6560;
-    --line: rgba(139,47,47,0.14); --ok: #3F7A3F;
+    --line: rgba(139,47,47,0.13); --shadow: 0 1px 2px rgba(42,37,32,0.06), 0 6px 18px rgba(42,37,32,0.05);
   }
   html.dark {
-    --accent: #C4A24E; --accent-soft: rgba(196,162,78,0.08);
-    --bg: #0B0B10; --card: #15151C; --card-strong: #1C1C25;
+    --accent: #C4A24E; --accent-soft: rgba(196,162,78,0.08); --gold: #C4A24E;
+    --bg: #08080C; --tile: #121218; --tile-2: #1A1A22;
     --text: #E4E0D8; --text-mid: #BDB8AF; --text-dim: #8A857E;
-    --line: rgba(196,162,78,0.16); --ok: #6FBF6F;
+    --line: rgba(196,162,78,0.15); --shadow: none;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
-  body {
-    background: var(--bg); color: var(--text);
-    font-family: 'Source Serif 4', Georgia, serif; font-size: clamp(16px, 1.15vw, 22px);
-    overflow: hidden;
-  }
+  body { background: var(--bg); color: var(--text); font-family: 'Source Serif 4', Georgia, serif; font-size: clamp(16px, 1.02vw, 21px); overflow: hidden; }
   button { font: inherit; color: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
   .mono { font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
 
-  .home { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); height: 100vh; }
-  .board { display: flex; flex-direction: column; padding: 2.2vh 2.4vw 1.6vh; gap: 2vh; min-height: 0; border-right: 1px solid var(--line); }
-  .chat { min-width: 0; min-height: 0; }
-  .chat iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+  /* ---------- Layout ---------- */
+  .dash {
+    display: grid; height: 100vh; gap: 14px; padding: 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.22fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "top top top" "a b chat";
+  }
+  .col { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; }
+  .col-a { grid-area: a; } .col-b { grid-area: b; }
+  .topbar { grid-area: top; display: flex; align-items: center; gap: 1.2em; padding: 0 0.4em; font-size: 0.7em; color: var(--text-dim); }
+  .topbar .brand { display: flex; align-items: center; gap: 0.6em; }
+  .topbar svg { width: 1.7em; height: 1.7em; }
+  .topbar .spacer { flex: 1; }
+  .topbar a, .topbar button { color: var(--text-dim); background: none; border: 0; text-decoration: none; padding: 0.3em 0.2em; }
+  .topbar a:hover, .topbar button:hover { color: var(--accent); }
 
-  .brand { display: flex; align-items: center; gap: 0.6em; color: var(--text-dim); font-size: 0.7em; }
-  .brand svg { width: 1.6em; height: 1.6em; }
+  .tile { background: var(--tile); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 1.1em 1.3em; min-width: 0; min-height: 0; }
+  .tile-head { display: flex; align-items: center; gap: 0.55em; font-size: 0.66em; color: var(--accent); margin-bottom: 0.7em; }
+  .tile-head svg { width: 1.5em; height: 1.5em; flex: none; }
 
-  .clock { display: flex; align-items: baseline; gap: 0.4em; line-height: 1; }
-  #time { font-family: 'Playfair Display', serif; font-size: clamp(64px, 7.4vw, 150px); font-weight: 400; letter-spacing: -0.01em; }
-  #ampm { font-family: 'Playfair Display', serif; font-size: clamp(26px, 2.6vw, 54px); color: var(--text-mid); }
-  #date { font-size: clamp(26px, 2.3vw, 46px); font-weight: 500; margin-top: 0.4vh; }
-  #greeting { font-size: clamp(18px, 1.4vw, 28px); color: var(--text-mid); margin-top: 0.6vh; }
+  /* Clock */
+  .clock-tile { grid-area: clock; flex: none; padding-top: 1.3em; padding-bottom: 1.3em; }
+  .clock { display: flex; align-items: baseline; gap: 0.35em; line-height: 1; }
+  #time { font-family: 'Playfair Display', serif; font-size: clamp(60px, 6.2vw, 132px); letter-spacing: -0.01em; }
+  #ampm { font-family: 'Playfair Display', serif; font-size: clamp(24px, 2.2vw, 46px); color: var(--text-mid); }
+  #date { font-size: clamp(22px, 1.75vw, 36px); font-weight: 600; margin-top: 0.35em; }
+  #greeting { font-size: clamp(17px, 1.2vw, 25px); color: var(--text-mid); margin-top: 0.35em; }
 
-  .next-row { display: grid; grid-template-columns: repeat(var(--cards, 2), minmax(0, 1fr)); gap: 1.2vw; }
-  .next-row:empty { display: none; }
-  .next-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.1em 1.2em; }
-  .next-card.soon { border: 2px solid var(--accent); background: var(--accent-soft); }
-  .next-card .label { font-size: 0.68em; color: var(--accent); }
-  .next-card .when { font-size: 1.45em; font-weight: 600; margin-top: 0.35em; line-height: 1.2; }
-  .next-card .until { font-size: 1.15em; color: var(--accent); font-weight: 500; margin-top: 0.2em; line-height: 1.25; }
-  .next-card .place { color: var(--text-mid); margin-top: 0.35em; }
+  /* Orders of the Day */
+  .orders { grid-area: orders; flex: none; display: flex; flex-direction: column; }
+  .verse { font-style: italic; font-size: 1.12em; line-height: 1.45; }
+  .verse-ref { font-size: 0.62em; color: var(--text-dim); margin-top: 0.45em; }
+  .mission { margin-top: 0.9em; padding-top: 0.8em; border-top: 1px solid var(--line); }
+  .mission .label { font-size: 0.62em; color: var(--accent); }
+  .mission p { margin-top: 0.3em; font-weight: 500; line-height: 1.4; }
+  .orders-foot { margin-top: auto; padding-top: 0.9em; display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; }
+  .orders-foot small { color: var(--text-dim); flex: 1; min-width: 12em; line-height: 1.35; }
+  .btn-michael { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 0.45em 1.1em; font-weight: 600; display: inline-flex; align-items: center; gap: 0.45em; }
+  .btn-michael svg { width: 1.1em; height: 1.1em; }
 
-  .lists { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.6vw; min-height: 0; flex: 1; }
-  .panel { overflow-y: auto; min-height: 0; padding-right: 0.3em; }
-  .panel h2 { font-size: 0.7em; color: var(--text-dim); font-weight: 500; margin-bottom: 0.6em; position: sticky; top: 0; background: var(--bg); padding-bottom: 0.2em; }
-  .items { list-style: none; display: flex; flex-direction: column; gap: 0.35em; }
-  .item { display: grid; grid-template-columns: 5.3em 1fr auto; gap: 0.6em; align-items: baseline; padding: 0.4em 0.6em; border-radius: 10px; }
+  /* Next Mass / Confession / appointment */
+  .next-col { grid-area: next; flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
+  .next-card { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; min-height: 6.4em; padding-top: 0.8em; padding-bottom: 0.8em; }
+  .next-card.soon { border: 2px solid var(--accent); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--tile); }
+  .next-card .when { font-size: 1.45em; font-weight: 600; line-height: 1.2; }
+  .next-card .until { font-size: 1.12em; color: var(--accent); font-weight: 500; margin-top: 0.2em; }
+  .next-card .sub { color: var(--text-mid); margin-top: 0.3em; }
+  .next-card .tile-head { margin-bottom: 0.45em; }
+
+  /* Schedule */
+  .sched { grid-area: sched; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .sched-scroll { overflow-y: auto; min-height: 0; flex: 1; padding: 0 0.3em 1.6em 0; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), transparent); }
+  .sched h3 { font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 0.62em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); margin: 1em 0 0.4em; }
+  .sched h3:first-child { margin-top: 0; }
+  .items { list-style: none; display: flex; flex-direction: column; gap: 0.2em; }
+  .item { display: grid; grid-template-columns: 5.2em 1fr auto; gap: 0.6em; align-items: baseline; padding: 0.38em 0.55em; border-radius: 10px; }
   .item .t { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .item .what { min-width: 0; }
   .item .what small { display: block; color: var(--text-dim); font-size: 0.8em; line-height: 1.3; }
   .item.now { background: var(--accent-soft); outline: 1px solid var(--accent); }
-  .item.now .badge { color: var(--accent); }
   .item.past { opacity: 0.45; }
-  .badge { font-size: 0.62em; color: var(--text-dim); }
-  .day-head { font-weight: 600; margin: 0.9em 0 0.2em 0.7em; color: var(--text-mid); }
-  .day-head:first-child { margin-top: 0; }
-  .empty { color: var(--text-mid); line-height: 1.5; padding: 0.4em 0.7em; }
+  .badge { font-size: 0.6em; color: var(--accent); }
+  .day-head { font-weight: 600; color: var(--text-mid); margin: 0.75em 0 0.15em 0.55em; }
+  .empty { color: var(--text-mid); line-height: 1.5; padding: 0.3em 0.55em; }
 
-  .foot { display: flex; gap: 1.4em; align-items: center; font-size: 0.72em; color: var(--text-dim); flex-wrap: wrap; }
-  .foot a, .foot button { color: var(--text-dim); background: none; border: 0; text-decoration: none; padding: 0.3em 0; }
-  .foot a:hover, .foot button:hover { color: var(--accent); }
-  .foot .spacer { flex: 1; }
+  /* Chat */
+  .chat { grid-area: chat; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .chat-head { display: flex; align-items: center; gap: 0.5em; padding: 0.9em 1.1em 0.7em; border-bottom: 1px solid var(--line); }
+  .chat-head .tile-head { margin: 0; flex: 1; }
+  .chat-head .left { font-size: 0.62em; color: var(--text-dim); }
+  .icon-btn { display: inline-flex; align-items: center; gap: 0.4em; border: 1px solid var(--line); background: var(--tile-2); border-radius: 10px; padding: 0.35em 0.75em; font-size: 0.78em; color: var(--text-mid); }
+  .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .icon-btn svg { width: 1.15em; height: 1.15em; }
+  .msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 1em 1.1em; display: flex; flex-direction: column; gap: 0.9em; }
+  .msg { max-width: 92%; line-height: 1.5; }
+  .msg.user { align-self: flex-end; background: var(--accent-soft); border: 1px solid var(--line); padding: 0.55em 0.85em; border-radius: 14px 14px 4px 14px; }
+  .msg.ai { align-self: flex-start; }
+  .msg.ai .name { font-size: 0.6em; color: var(--accent); margin-bottom: 0.3em; }
+  .msg.ai p { margin: 0 0 0.6em; } .msg.ai p:last-child { margin-bottom: 0; }
+  .msg.ai ul, .msg.ai ol { margin: 0 0 0.6em 1.3em; } .msg.ai blockquote { border-left: 3px solid var(--line); padding-left: 0.7em; color: var(--text-mid); margin: 0 0 0.6em; }
+  .msg.ai img { display: block; max-width: 100%; max-height: 220px; border-radius: 10px; margin-bottom: 0.4em; }
+  .msg.ai .cap { font-size: 0.72em; color: var(--text-dim); margin-bottom: 0.6em; }
+  .msg.note { align-self: center; color: var(--text-dim); font-size: 0.85em; text-align: center; }
+  .typing { align-self: flex-start; color: var(--text-dim); letter-spacing: 0.2em; }
+  .welcome { margin: auto 0; text-align: center; color: var(--text-mid); }
+  .welcome h4 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 1.45em; color: var(--text); margin-bottom: 0.3em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.45em; justify-content: center; margin-top: 0.9em; }
+  .chip { border: 1px solid var(--line); background: var(--tile-2); border-radius: 999px; padding: 0.38em 0.95em; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .composer { display: flex; gap: 0.5em; align-items: flex-end; padding: 0.8em 1em 1em; border-top: 1px solid var(--line); }
+  .composer textarea { flex: 1; resize: none; font: inherit; color: var(--text); background: var(--tile-2); border: 1px solid var(--line); border-radius: 12px; padding: 0.6em 0.8em; max-height: 8em; line-height: 1.4; }
+  .composer textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .round { width: 2.6em; height: 2.6em; border-radius: 50%; border: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .round svg { width: 1.2em; height: 1.2em; }
+  .mic { background: var(--tile-2); border: 1px solid var(--line); color: var(--text-mid); }
+  .mic.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .send { background: var(--accent); color: var(--bg); }
+  .send:disabled { opacity: 0.4; cursor: default; }
 
-  /* Reminder */
+  /* Suggested entry */
+  .suggest { align-self: stretch; border: 1px dashed var(--accent); border-radius: 14px; padding: 0.8em 1em; background: var(--accent-soft); }
+  .suggest .label { font-size: 0.62em; color: var(--accent); }
+  .suggest .title { font-weight: 600; font-size: 1.1em; margin-top: 0.25em; }
+  .suggest .line { color: var(--text-mid); }
+  .suggest .check { color: var(--accent); font-weight: 500; margin-top: 0.35em; }
+  .suggest .acts { display: flex; gap: 0.5em; margin-top: 0.6em; flex-wrap: wrap; }
+  .suggest .done { color: var(--text-mid); margin-top: 0.4em; font-weight: 500; }
+
+  /* Overlays */
   .alert { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; z-index: 50; }
-  .alert[hidden] { display: none; }
-  .alert-card { background: var(--bg); border: 3px solid var(--accent); border-radius: 22px; padding: 3.2em 3.6em; text-align: center; width: min(92vw, 44em); box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
+  .alert-card { background: var(--tile); border: 3px solid var(--accent); border-radius: 22px; padding: 3em 3.4em; text-align: center; width: min(92vw, 44em); box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
   .alert-card .label { color: var(--accent); font-size: 0.85em; }
   .alert-card .title { font-family: 'Playfair Display', serif; font-size: clamp(40px, 4vw, 76px); margin-top: 0.2em; line-height: 1.1; }
   .alert-card .until { font-size: clamp(28px, 2.4vw, 46px); color: var(--accent); font-weight: 600; margin-top: 0.4em; }
   .alert-card .detail { font-size: clamp(20px, 1.6vw, 30px); color: var(--text-mid); margin-top: 0.5em; }
   .alert-card .note { font-size: clamp(18px, 1.3vw, 24px); margin-top: 0.8em; }
   .alert-card button { margin-top: 1.4em; font-size: clamp(24px, 2vw, 36px); padding: 0.55em 2.4em; border-radius: 14px; border: 0; background: var(--accent); color: var(--bg); font-weight: 600; }
-
-  /* Editor */
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 40; }
-  .modal[hidden] { display: none; }
-  .sheet { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; width: min(94vw, 46em); max-height: 90vh; display: flex; flex-direction: column; }
+  .sheet { background: var(--tile); border: 1px solid var(--line); border-radius: 16px; width: min(94vw, 46em); max-height: 90vh; display: flex; flex-direction: column; }
   .sheet header { display: flex; align-items: center; justify-content: space-between; padding: 1em 1.3em; border-bottom: 1px solid var(--line); }
   .sheet header h3 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 1.4em; }
   .sheet .body { overflow-y: auto; padding: 1em 1.3em 1.3em; }
-  .btn { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 0.45em 1em; }
+  .prayer-text { font-size: clamp(22px, 1.7vw, 32px); line-height: 1.55; font-family: 'Source Serif 4', serif; }
+  .armor { margin-top: 1.2em; padding-top: 1em; border-top: 1px solid var(--line); line-height: 1.55; color: var(--text-mid); }
+  .armor h4 { font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 0.66em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5em; }
+  .btn { border: 1px solid var(--line); background: var(--tile-2); border-radius: 10px; padding: 0.45em 1em; }
   .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+  .btn.primary:disabled { opacity: 0.45; cursor: default; }
   .btn.danger { color: #B03A3A; }
   .btn.link { background: none; border: 0; padding: 0.3em 0.4em; color: var(--text-dim); }
   .entries { list-style: none; display: flex; flex-direction: column; gap: 0.4em; margin: 0.6em 0 1em; }
-  .entry { display: flex; align-items: center; gap: 0.8em; padding: 0.55em 0.8em; background: var(--card); border-radius: 10px; }
+  .entry { display: flex; align-items: center; gap: 0.8em; padding: 0.55em 0.8em; background: var(--tile-2); border-radius: 10px; }
   .entry .desc { flex: 1; min-width: 0; }
   .entry .desc small { display: block; color: var(--text-dim); }
   .form { display: grid; gap: 0.9em; }
   .form label { display: grid; gap: 0.3em; font-size: 0.9em; color: var(--text-mid); }
-  .form input[type=text], .form input[type=date], .form input[type=time], .form select {
-    font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.45em 0.6em; }
-  .chips { display: flex; flex-wrap: wrap; gap: 0.4em; }
-  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 0.3em 0.9em; }
-  .chip[aria-pressed=true] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .form input[type=text], .form input[type=date], .form input[type=time], .form select { font: inherit; color: var(--text); background: var(--tile-2); border: 1px solid var(--line); border-radius: 8px; padding: 0.45em 0.6em; }
+  .form .chips { justify-content: flex-start; margin: 0; }
+  .form .chip[aria-pressed=true] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9em; }
   .form-actions { display: flex; gap: 0.6em; justify-content: flex-end; }
   .error { color: #B03A3A; min-height: 1.2em; }
 
-  @media (max-width: 900px) {
+  .gate { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2em; }
+  .gate h1 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 1.8em; margin-bottom: 0.5em; }
+  .gate p { color: var(--text-mid); margin-bottom: 1.2em; }
+
+  @media (max-width: 1000px) {
     body { overflow: auto; }
-    .home { grid-template-columns: 1fr; height: auto; }
-    .board { border-right: 0; }
-    .chat { height: 90vh; }
+    .dash { height: auto; grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "top" "clock" "next" "orders" "sched" "chat"; }
+    .col { display: contents; }
+    .chat { height: 85vh; } .sched { max-height: 70vh; }
   }
 </style>
 </head>
 <body>
-<main class="home">
-  <section class="board" aria-label="Today">
-    <div class="brand mono">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#C4A24E"/><rect x="46" y="22" width="8" height="56" rx="2" fill="#0B0B10"/><rect x="26" y="38" width="48" height="8" rx="2" fill="#0B0B10"/></svg>
-      TrueCatholic AI
-    </div>
-    <div>
-      <div class="clock"><span id="time">–</span><span id="ampm"></span></div>
-      <div id="date"></div>
-      <div id="greeting"></div>
-    </div>
-    <div class="next-row" id="nextRow"></div>
-    <div class="lists">
-      <section class="panel today"><h2 class="mono">Today</h2><ul class="items" id="todayList"></ul></section>
-      <section class="panel week"><h2 class="mono">Coming up</h2><div id="weekList"></div></section>
-    </div>
-    <div class="foot mono">
-      <a id="readingsLink" href="https://bible.usccb.org/bible/readings" target="_blank" rel="noopener">Today's readings</a>
-      <span class="spacer"></span>
-      <button id="fullBtn" type="button">Full screen</button>
-      <button id="editBtn" type="button">Edit schedule</button>
+<div class="gate" id="gate" hidden>
+  <div>
+    <h1 id="gateTitle"></h1>
+    <p id="gateText"></p>
+    <a class="btn primary" href="/app" target="_blank" rel="noopener" id="gateBtn">Open TrueCatholic AI</a>
+  </div>
+</div>
+
+<main class="dash" id="dash" hidden>
+  <header class="topbar mono">
+    <span class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#C4A24E"/><rect x="46" y="22" width="8" height="56" rx="2" fill="#0B0B10"/><rect x="26" y="38" width="48" height="8" rx="2" fill="#0B0B10"/></svg>TrueCatholic AI</span>
+    <span class="spacer"></span>
+    <a id="readingsLink" href="https://bible.usccb.org/bible/readings" target="_blank" rel="noopener">Today's readings</a>
+    <button id="editBtn" type="button">Edit schedule</button>
+    <button id="fullBtn" type="button">Full screen</button>
+  </header>
+
+  <div class="col col-a">
+  <section class="tile clock-tile" aria-label="Clock">
+    <div class="clock"><span id="time">–</span><span id="ampm"></span></div>
+    <div id="date"></div>
+    <div id="greeting"></div>
+  </section>
+
+  <section class="next-col" id="nextCol" aria-label="Next"></section>
+  </div>
+
+  <div class="col col-b">
+  <section class="tile orders" aria-label="Orders of the Day">
+    <div class="tile-head mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2.5l7.5 3v6c0 4.6-3.2 8.6-7.5 10-4.3-1.4-7.5-5.4-7.5-10v-6l7.5-3z"/><path d="M12 7v9M8.5 10.5h7"/></svg>Orders of the Day</div>
+    <div class="verse" id="verse"></div>
+    <div class="verse-ref mono" id="verseRef"></div>
+    <div class="mission"><div class="label mono">Today's mission</div><p id="mission"></p></div>
+    <div class="orders-foot">
+      <small>Your Confirmation made you a soldier of Jesus Christ. Semper fidelis.</small>
+      <button class="btn-michael" id="michaelBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v14M8 6h8M12 16l-3 6M12 16l3 6"/></svg>Saint Michael, defend us</button>
     </div>
   </section>
-  <section class="chat" aria-label="Talk to TrueCatholic AI">
-    <iframe id="chatFrame" src="/app" title="TrueCatholic AI chat" allow="microphone; clipboard-write"></iframe>
+
+  <section class="tile sched" aria-label="Schedule">
+    <div class="tile-head mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Schedule</div>
+    <div class="sched-scroll">
+      <h3>Today</h3><ul class="items" id="todayList"></ul>
+      <h3>Coming up</h3><div id="weekList"></div>
+    </div>
+  </section>
+  </div>
+
+  <section class="tile chat" aria-label="Ask TrueCatholic">
+    <div class="chat-head">
+      <div class="tile-head mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4v-14z"/></svg>Ask TrueCatholic</div>
+      <span class="left mono" id="leftToday"></span>
+      <button class="icon-btn" id="newChatBtn" type="button" title="Start a new conversation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New</button>
+      <button class="icon-btn" id="openAppBtn" type="button" title="Open the full TrueCatholic AI in a new tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Open full app</button>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <form class="composer" id="composer">
+      <textarea id="chatInput" rows="1" placeholder="Ask about the faith, or tell me about a plan…" aria-label="Message"></textarea>
+      <button class="round mic" id="micBtn" type="button" title="Speak" aria-label="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+      <button class="round send" id="sendBtn" type="submit" title="Send" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+    </form>
   </section>
 </main>
 
@@ -169,6 +267,19 @@
   </div>
 </div>
 
+<div class="modal" id="prayer" hidden role="dialog" aria-modal="true" aria-labelledby="prayerTitle">
+  <div class="sheet">
+    <header><h3 id="prayerTitle">Prayer to Saint Michael</h3><button class="btn link" id="prayerClose" type="button">Close</button></header>
+    <div class="body">
+      <p class="prayer-text">Saint Michael the Archangel, defend us in battle. Be our protection against the wickedness and snares of the devil. May God rebuke him, we humbly pray; and do thou, O Prince of the heavenly host, by the power of God, thrust into hell Satan and all the evil spirits who prowl about the world seeking the ruin of souls. Amen.</p>
+      <div class="armor">
+        <h4>The armour of God · Ephesians 6:13–17</h4>
+        Therefore take unto you the armour of God, that you may be able to resist in the evil day, and to stand in all things perfect. Stand therefore, having your loins girt about with truth, and having on the breastplate of justice, and your feet shod with the preparation of the gospel of peace: in all things taking the shield of faith, wherewith you may be able to extinguish all the fiery darts of the most wicked one. And take unto you the helmet of salvation, and the sword of the Spirit (which is the word of God).
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 // =============== CONFIG ===============
 const SUPABASE_URL = 'https://gowufpcyhaafczfkikwg.supabase.co';
@@ -177,9 +288,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_LeVyVkPTL4Afi4hshxcLdA_6jjwz-B4';
 const API_BASE = /\.truecatholicai\.pages\.dev$/.test(location.hostname)
   ? 'https://truecatholic-api-dev.truecatholicai.workers.dev'
   : 'https://api.truecatholicai.org';
-// The chat iframe (app.html) refreshes the session; this page only reads it.
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: { autoRefreshToken: false, persistSession: true, detectSessionInUrl: false }
+  auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: false }
 });
 
 const KIND_LABEL = { mass: 'Mass', confession: 'Confession', adoration: 'Adoration', prayer: 'Prayer', appointment: 'Appointment', other: 'Reminder' };
@@ -188,26 +298,86 @@ const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const REMIND_CHOICES = [[null, 'No reminder'], [0, 'At the time'], [15, '15 minutes before'], [30, '30 minutes before'], [45, '45 minutes before'], [60, '1 hour before'], [90, '1½ hours before'], [120, '2 hours before'], [180, '3 hours before']];
 const MIN = 60000;
-const ALERT_GRACE_MS = 10 * MIN;      // a reminder still shows this long after the start
-const CHIME_EVERY_MS = 3 * MIN;       // repeat the chime while a reminder is up...
-const CHIME_TIMES = 3;                // ...this many times at most
+const ALERT_GRACE_MS = 10 * MIN;
+const CHIME_EVERY_MS = 3 * MIN;
+const CHIME_TIMES = 3;
+// A message that reads like a plan gets a suggested schedule entry.
+const PLAN_HINT = /\b(mon|tues|wednes|thurs|fri|satur|sun)days?\b|\btomorrow\b|\btonight\b|\bnext week\b|\b(jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\bmay\s+\d{1,2}\b|\b\d{1,2}(st|nd|rd|th)\b|\b\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)(?![a-z])|\bo'?clock\b|\bremind me\b|\bappointment\b|\bnoon\b/i;
+
+// =============== ORDERS OF THE DAY ===============
+// Douay-Rheims (public domain). Psalms keep the Vulgate number, with the
+// Hebrew number in brackets for modern Bibles.
+const VERSES = [
+  ['Finally, brethren, be strengthened in the Lord, and in the might of his power.', 'Ephesians 6:10'],
+  ['Put you on the armour of God, that you may be able to stand against the deceits of the devil.', 'Ephesians 6:11'],
+  ['Labour as a good soldier of Christ Jesus.', '2 Timothy 2:3'],
+  ['Blessed be the Lord my God, who teacheth my hands to fight, and my fingers to war.', 'Psalm 143 (144):1'],
+  ['Be sober and watch: because your adversary the devil, as a roaring lion, goeth about seeking whom he may devour. Whom resist ye, strong in faith.', '1 Peter 5:8–9'],
+  ['Behold I command thee, take courage, and be strong. Fear not and be not dismayed: because the Lord thy God is with thee in all things whatsoever thou shalt go to.', 'Joshua 1:9'],
+  ['In all things taking the shield of faith, wherewith you may be able to extinguish all the fiery darts of the most wicked one.', 'Ephesians 6:16'],
+  ['I have fought a good fight, I have finished my course, I have kept the faith.', '2 Timothy 4:7'],
+  ['For he hath given his angels charge over thee; to keep thee in all thy ways.', 'Psalm 90 (91):11'],
+  ['Be subject therefore to God, but resist the devil, and he will fly from you.', 'James 4:7'],
+  ['The Lord will fight for you, and you shall hold your peace.', 'Exodus 14:14'],
+  ['And take unto you the helmet of salvation, and the sword of the Spirit (which is the word of God).', 'Ephesians 6:17'],
+  ['Fight the good fight of faith: lay hold on eternal life, whereunto thou art called.', '1 Timothy 6:12'],
+  ['The Lord is my light and my salvation, whom shall I fear? The Lord is the protector of my life: of whom shall I be afraid?', 'Psalm 26 (27):1'],
+  ['Do manfully and be of good heart: fear not, nor be ye dismayed at their sight: for the Lord thy God he himself is thy leader, and will not leave thee nor forsake thee.', 'Deuteronomy 31:6'],
+  ['But in all these things we overcome, because of him that hath loved us.', 'Romans 8:37'],
+  ['Watch ye, stand fast in the faith, do manfully, and be strengthened.', '1 Corinthians 16:13'],
+  ['Fear not, for I am with thee: turn not aside, for I am thy God: I have strengthened thee, and have helped thee, and the right hand of my just one hath upheld thee.', 'Isaiah 41:10'],
+  ['The night is passed, and the day is at hand. Let us therefore cast off the works of darkness, and put on the armour of light.', 'Romans 13:12'],
+  ['And there was a great battle in heaven, Michael and his angels fought with the dragon.', 'Apocalypse 12:7'],
+  ['For the weapons of our warfare are not carnal, but mighty to God unto the pulling down of fortifications.', '2 Corinthians 10:4'],
+  ['But God is faithful, who will strengthen and keep you from evil.', '2 Thessalonians 3:3'],
+  ['For though I should walk in the midst of the shadow of death, I will fear no evils, for thou art with me.', 'Psalm 22 (23):4'],
+  ['But let us, who are of the day, be sober, having on the breastplate of faith and charity, and for a helmet the hope of salvation.', '1 Thessalonians 5:8'],
+  ['In the world you shall have distress: but have confidence, I have overcome the world.', 'John 16:33'],
+  ['Fear ye not, and be not dismayed at this multitude: for the battle is not yours, but God’s.', '2 Paralipomenon (Chronicles) 20:15'],
+  ['I can do all these things in him who strengtheneth me.', 'Philippians 4:13'],
+  ['Behold I am with you all days, even to the consummation of the world.', 'Matthew 28:20'],
+  ['He shall say to the Lord: Thou art my protector, and my refuge: my God, in him will I trust.', 'Psalm 90 (91):2'],
+  ['And thou hast girded me with strength unto battle.', 'Psalm 17 (18):40'],
+  ['My grace is sufficient for thee; for power is made perfect in infirmity.', '2 Corinthians 12:9'],
+];
+const MISSIONS = [
+  'Pray the Saint Michael prayer this morning. The button is just below.',
+  'Pray one decade of the Rosary. It is the weapon Our Lady put in our hands.',
+  'Pray for the Marines you served with, the living and the dead.',
+  'Make the Sign of the Cross before every meal today.',
+  'Do one kind thing for someone today, and tell no one.',
+  'Before bed, thank God for three things and ask His pardon for one.',
+  'Give God your whole day with a Morning Offering.',
+  'Read today’s Gospel. The link is at the top of the screen.',
+  'Pray for your family, one by one, by name.',
+  'Guard your tongue today: no complaining, no harsh words.',
+  'Ask Saint Martin of Tours, the soldier who cut his cloak in half for a beggar, to make you generous today.',
+  'Ask Saint Sebastian, the soldier who would not deny Christ, for courage.',
+  'Ask Saint Joseph, protector of the Holy Family, to stand guard over your home.',
+  'Pray for a priest you know, and for your parish.',
+  'Offer up one hard thing today for the souls in Purgatory.',
+  'Ask Father Vincent Capodanno, the Navy chaplain who died serving Marines in Vietnam, to pray for you and your brothers.',
+  'Pray the Our Father slowly, one line at a time.',
+  'Visit Jesus in the Blessed Sacrament if you can, or make a spiritual communion.',
+  'Ask your Guardian Angel to stand watch with you today.',
+  'Pray for someone who has hurt you.',
+  'Ask Saint Joan of Arc, who led soldiers for God, for courage to do what is right.',
+  'Ask Saint Ignatius of Loyola, a soldier who became a saint, to help you serve God well today.',
+];
 
 // =============== THEME ===============
-// Light unless the person chose dark in the app; written back so the chat matches.
 (function () {
   let t = null;
   try { t = localStorage.getItem('tc-theme'); } catch (e) {}
-  if (!t) { t = 'light'; try { localStorage.setItem('tc-theme', 'light'); } catch (e) {} }
-  if (t === 'dark') { document.documentElement.classList.add('dark'); document.getElementById('themeColorMeta').content = '#0B0B10'; }
+  if (t === 'dark') { document.documentElement.classList.add('dark'); document.getElementById('themeColorMeta').content = '#08080C'; }
 })();
 
 // =============== STATE ===============
-let session = null;
-let reminders = null;          // null = not loaded yet
-let status = 'loading';        // loading | signed-out | ready | unavailable | error
+let session = null, sessionChecked = false;
+let reminders = null;
+let status = 'loading';        // loading | signed-out | off | ready | unavailable | error
 let firstName = '';
-let sessionChecked = false;
-let alertShowing = null;       // occurrence key
+let alertShowing = null;
 let chimeCount = 0, lastChimeAt = 0;
 const loadedDay = dayKey(new Date());
 
@@ -220,10 +390,10 @@ function fmtTime(d) { return d.toLocaleTimeString('en-US', { hour: 'numeric', mi
 function fmtHHMM(hhmm) { const [h, m] = hhmm.split(':').map(Number); return fmtTime(new Date(2000, 0, 1, h, m)); }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
-
 function ongoingMs(r) { return (r.kind === 'prayer' ? 20 : 60) * MIN; }
+function escapeHTML(str) { const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+function dayIndex(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
 
-// Every occurrence from yesterday through `days` days ahead, in local time.
 function occurrences(list, now, days) {
   const out = [];
   const base = startOfDay(now);
@@ -250,7 +420,6 @@ function whenText(start, now) {
   return start.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' at ' + t;
 }
 
-// "in 29 minutes" up to 12 hours ahead, else null.
 function untilText(start, now) {
   const ms = start - now;
   if (ms <= 0) {
@@ -267,6 +436,12 @@ function untilText(start, now) {
 }
 
 function placeLine(r) { return [r.place, r.note].filter(Boolean).join(' · '); }
+
+function describeWhen(r) {
+  if (r.weekdays) return (r.weekdays.length === 7 ? 'Every day' : 'Every ' + r.weekdays.map(d => DAY_NAMES[d]).join(', ')) + (r.at_time ? ' at ' + fmtHHMM(r.at_time) : '');
+  const d = new Date(r.on_date + 'T12:00:00');
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (r.at_time ? ' at ' + fmtHHMM(r.at_time) : '');
+}
 
 // =============== ACKNOWLEDGED REMINDERS ===============
 function loadAcks() {
@@ -302,21 +477,22 @@ function chime() {
     });
   });
 }
-// Browsers may hold sound until the first click or key press.
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => audio(), { passive: true }));
 
 // =============== API ===============
+async function token() {
+  try { const s = (await sb.auth.getSession()).data.session; return s ? s.access_token : null; } catch (e) { return null; }
+}
 async function api(method, p, body) {
-  const { data } = await sb.auth.getSession();
-  const s = data && data.session;
-  if (!s) { const e = new Error('Please sign in first.'); e.status = 401; throw e; }
+  const t = await token();
+  if (!t) { const e = new Error('Please sign in first.'); e.status = 401; throw e; }
   const res = await fetch(API_BASE + p, {
     method,
-    headers: { 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+    headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   const out = await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error(out.error || 'Something went wrong. Try again.'); e.status = res.status; e.code = out.code; throw e; }
+  if (!res.ok) { const e = new Error(out.error || 'Something went wrong. Try again.'); e.status = res.status; e.code = out.code; e.data = out; throw e; }
   return out;
 }
 
@@ -330,10 +506,10 @@ async function loadReminders() {
     status = 'ready';
     try { localStorage.setItem(cacheKey(), JSON.stringify(reminders)); } catch (e) {}
   } catch (e) {
-    if (e.status === 401) { status = 'signed-out'; }
-    else if (e.code === 'unavailable') { status = 'unavailable'; }
+    if (e.status === 401) status = 'signed-out';
+    else if (e.status === 404) { status = 'off'; reminders = null; try { localStorage.removeItem(cacheKey()); } catch (x) {} }
+    else if (e.code === 'unavailable') status = 'unavailable';
     else if (reminders === null) {
-      // Offline or the API is down: show the last schedule we had.
       try { reminders = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch (x) {}
       status = reminders ? 'ready' : 'error';
     }
@@ -351,7 +527,6 @@ async function loadName() {
   } catch (e) {}
 }
 
-// The chat iframe signs in and out; follow it.
 async function checkSession() {
   let s = null;
   try { s = (await sb.auth.getSession()).data.session; } catch (e) {}
@@ -360,15 +535,26 @@ async function checkSession() {
   if (was === is && sessionChecked) return;
   sessionChecked = true;
   reminders = null;
+  resetChat();
   if (!s) { status = 'signed-out'; firstName = ''; render(); return; }
   status = 'loading';
   try { reminders = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); if (reminders) status = 'ready'; } catch (e) {}
   render();
   await loadName();
+  if (!chatMsgs.length && !sending) resetChat();   // the welcome now has the name
   await loadReminders();
 }
 
 // =============== RENDER ===============
+function showGate(title, text, btn) {
+  document.getElementById('dash').hidden = true;
+  const g = document.getElementById('gate');
+  g.hidden = false;
+  document.getElementById('gateTitle').textContent = title;
+  document.getElementById('gateText').textContent = text;
+  document.getElementById('gateBtn').textContent = btn;
+}
+
 function renderClock(now) {
   const parts = fmtTime(now).split(' ');
   document.getElementById('time').textContent = parts[0];
@@ -378,55 +564,77 @@ function renderClock(now) {
   const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   document.getElementById('greeting').textContent = part + (firstName ? ', ' + firstName : '') + '.';
   const link = document.getElementById('readingsLink');
-  const mmddyy = pad(now.getMonth() + 1) + pad(now.getDate()) + String(now.getFullYear()).slice(2);
-  const href = 'https://bible.usccb.org/bible/readings/' + mmddyy + '.cfm';
+  const href = 'https://bible.usccb.org/bible/readings/' + pad(now.getMonth() + 1) + pad(now.getDate()) + String(now.getFullYear()).slice(2) + '.cfm';
   if (link.href !== href) link.href = href;
 }
 
-function message(text) {
-  const nextRow = document.getElementById('nextRow');
-  nextRow.replaceChildren();
-  document.getElementById('todayList').replaceChildren(el('li', 'empty', text));
-  document.getElementById('weekList').replaceChildren();
+function renderOrders(now, todays) {
+  const idx = dayIndex(now);
+  const v = VERSES[((idx % VERSES.length) + VERSES.length) % VERSES.length];
+  document.getElementById('verse').textContent = '“' + v[0] + '”';
+  document.getElementById('verseRef').textContent = v[1] + ' · Douay-Rheims';
+  let mission = MISSIONS[((idx % MISSIONS.length) + MISSIONS.length) % MISSIONS.length];
+  const conf = (todays || []).find(o => o.r.kind === 'confession' && o.start > now);
+  const mass = (todays || []).find(o => o.r.kind === 'mass' && o.start > now);
+  if (conf) mission = 'Confession today at ' + fmtTime(conf.start) + (conf.r.place ? ' at ' + conf.r.place : '') + '. Report in: Christ is waiting to forgive you and make you strong.';
+  else if (now.getDay() === 0 && mass) mission = 'It is the Lord’s Day. Go to Mass at ' + fmtTime(mass.start) + (mass.r.place ? ' at ' + mass.r.place : '') + ' and receive Him.';
+  document.getElementById('mission').textContent = mission;
+}
+
+function nextCard(label, o, now, icon) {
+  const card = el('article', 'tile next-card');
+  if (o.start - now <= 60 * MIN) card.classList.add('soon');
+  const head = el('div', 'tile-head mono'); head.innerHTML = icon; head.append(document.createTextNode(label));
+  card.append(head);
+  if (o.r.title !== KIND_LABEL[o.r.kind]) card.append(el('div', 'sub', o.r.title));
+  card.append(el('div', 'when', whenText(o.start, now)));
+  const until = untilText(o.start, now); if (until) card.append(el('div', 'until', until));
+  const pl = placeLine(o.r); if (pl) card.append(el('div', 'sub', pl));
+  return card;
+}
+const ICON_MASS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10c0 5-2.2 8-5 8s-5-3-5-8zM12 11v7M8 21h8M9.5 18h5"/></svg>';
+const ICON_CONF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 21V8l7-5 7 5v13M9 21v-6h6v6M12 7v4M10.3 8.7h3.4"/></svg>';
+const ICON_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+
+function setLists(todayText, weekText) {
+  document.getElementById('todayList').replaceChildren(el('li', 'empty', todayText));
+  document.getElementById('weekList').replaceChildren(weekText ? el('div', 'empty', weekText) : '');
 }
 
 function render() {
   const now = new Date();
+  if (status === 'signed-out') return showGate('Welcome to TrueCatholic AI', 'Sign in on TrueCatholic AI, then come back to this page.', 'Sign in');
+  if (status === 'off') return showGate('This page isn’t set up for your account', 'You can still use TrueCatholic AI as usual.', 'Open TrueCatholic AI');
+  document.getElementById('gate').hidden = true;
+  document.getElementById('dash').hidden = false;
   renderClock(now);
-  if (status === 'signed-out') return message('Sign in on the right to see your schedule.');
-  if (status === 'unavailable') return message('Your schedule isn’t available yet.');
-  if (status === 'error') return message('Couldn’t load your schedule. It will try again in a few minutes.');
-  if (!reminders) return message('Loading your schedule…');
-  if (!reminders.length) return message('No schedule yet. Choose “Edit schedule” below to add Mass and Confession times.');
+  const nextCol = document.getElementById('nextCol');
+  if (status === 'unavailable' || status === 'error' || !reminders) {
+    renderOrders(now, []);
+    nextCol.replaceChildren();
+    setLists(status === 'unavailable' ? 'Your schedule isn’t available yet.' : status === 'error' ? 'Couldn’t load your schedule. It will try again in a few minutes.' : 'Loading your schedule…');
+    return;
+  }
 
   const occs = occurrences(reminders, now, 7);
   const upcoming = occs.filter(o => o.start > now);
-
-  // Next Mass / Next Confession / next anything else within the week.
-  const nextRow = document.getElementById('nextRow');
-  nextRow.replaceChildren();
-  const cards = [];
-  const nextOf = pred => upcoming.find(pred);
-  const m = nextOf(o => o.r.kind === 'mass'); if (m) cards.push(['Next Mass', m]);
-  const c = nextOf(o => o.r.kind === 'confession'); if (c) cards.push(['Next Confession', c]);
-  const other = nextOf(o => o.r.kind !== 'mass' && o.r.kind !== 'confession' && o.r.kind !== 'prayer' && o.start - now < 24 * 60 * MIN);
-  if (other) cards.push(['Next: ' + KIND_LABEL[other.r.kind], other]);
-  nextRow.style.setProperty('--cards', String(Math.max(cards.length, 2)));
-  cards.forEach(([label, o]) => {
-    const card = el('article', 'next-card');
-    const until = untilText(o.start, now);
-    if (o.start - now <= 60 * MIN) card.classList.add('soon');
-    card.append(el('div', 'label mono', label));
-    if (o.r.title !== KIND_LABEL[o.r.kind]) card.append(el('div', 'place', o.r.title));
-    card.append(el('div', 'when', whenText(o.start, now)));
-    if (until) card.append(el('div', 'until', until));
-    const pl = placeLine(o.r); if (pl) card.append(el('div', 'place', pl));
-    nextRow.append(card);
-  });
-
-  // Today
   const todayKey = dayKey(now);
   const today = occs.filter(o => o.day === todayKey);
+  renderOrders(now, today);
+
+  nextCol.replaceChildren();
+  const m = upcoming.find(o => o.r.kind === 'mass');
+  const c = upcoming.find(o => o.r.kind === 'confession');
+  const other = upcoming.find(o => o.r.kind !== 'mass' && o.r.kind !== 'confession' && o.r.kind !== 'prayer' && o.start - now < 24 * 60 * MIN);
+  if (m) nextCol.append(nextCard('Next Mass', m, now, ICON_MASS));
+  if (c) nextCol.append(nextCard('Next Confession', c, now, ICON_CONF));
+  if (other) nextCol.append(nextCard('Next: ' + KIND_LABEL[other.r.kind], other, now, ICON_CAL));
+  if (!m && !c && !other) {
+    const t = el('article', 'tile next-card');
+    t.append(el('div', 'empty', reminders.length ? 'Nothing coming up this week.' : 'Add Mass and Confession times with “Edit schedule” at the top.'));
+    nextCol.append(t);
+  }
+
   const tl = document.getElementById('todayList');
   tl.replaceChildren();
   if (!today.length) tl.append(el('li', 'empty', 'Nothing on the schedule today.'));
@@ -435,14 +643,11 @@ function render() {
     const isNow = o.start <= now && now - o.start < ongoingMs(o.r);
     if (isNow) li.classList.add('now'); else if (o.start < now) li.classList.add('past');
     li.append(el('span', 't', fmtTime(o.start)));
-    const what = el('span', 'what', o.r.title);
-    const pl = placeLine(o.r); if (pl) what.append(el('small', '', pl));
-    li.append(what);
-    li.append(el('span', 'badge mono', isNow ? 'Now' : (o.start > now && o.start - now <= 60 * MIN ? 'Soon' : '')));
+    const what = el('span', 'what', o.r.title); const pl = placeLine(o.r); if (pl) what.append(el('small', '', pl));
+    li.append(what, el('span', 'badge mono', isNow ? 'Now' : (o.start > now && o.start - now <= 60 * MIN ? 'Soon' : '')));
     tl.append(li);
   });
 
-  // Coming up: the next six days, grouped by day.
   const wl = document.getElementById('weekList');
   wl.replaceChildren();
   const later = occs.filter(o => o.day > todayKey);
@@ -452,15 +657,12 @@ function render() {
     if (o.day !== lastDay) {
       lastDay = o.day;
       const diff = Math.round((startOfDay(o.start) - startOfDay(now)) / 86400000);
-      wl.append(el('div', 'day-head', diff === 1
-        ? 'Tomorrow, ' + DAY_NAMES[o.start.getDay()]
-        : o.start.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })));
+      wl.append(el('div', 'day-head', diff === 1 ? 'Tomorrow, ' + DAY_NAMES[o.start.getDay()] : o.start.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })));
       ul = el('ul', 'items'); wl.append(ul);
     }
     const li = el('li', 'item');
     li.append(el('span', 't', fmtTime(o.start)));
-    const what = el('span', 'what', o.r.title);
-    const pl = placeLine(o.r); if (pl) what.append(el('small', '', pl));
+    const what = el('span', 'what', o.r.title); const pl = placeLine(o.r); if (pl) what.append(el('small', '', pl));
     li.append(what, el('span', 'badge'));
     ul.append(li);
   });
@@ -473,7 +675,6 @@ function dueAlert(occs, now) {
   return occs.find(o => o.r.remind_minutes !== null && o.r.remind_minutes !== undefined && !acks[o.key]
     && now >= o.start - o.r.remind_minutes * MIN && now - o.start < ALERT_GRACE_MS);
 }
-
 function checkAlerts(occs, now) {
   const box = document.getElementById('alert');
   const due = dueAlert(occs, now);
@@ -490,7 +691,6 @@ function checkAlerts(occs, now) {
   document.getElementById('alertNote').textContent = due.r.note || '';
   if (chimeCount < CHIME_TIMES && Date.now() - lastChimeAt >= CHIME_EVERY_MS) { chimeCount++; lastChimeAt = Date.now(); chime(); }
 }
-
 document.getElementById('alertOk').addEventListener('click', () => {
   if (alertShowing) ack(alertShowing);
   alertShowing = null;
@@ -498,31 +698,191 @@ document.getElementById('alertOk').addEventListener('click', () => {
   render();
 });
 
+// =============== CHAT ===============
+const msgsEl = document.getElementById('msgs');
+const input = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+let chatMsgs = [], convId = null, sending = false, extractionRan = false;
+
+function renderMarkdown(text) {
+  let html = escapeHTML(text);
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  html = html.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
+  html = html.replace(/<\/blockquote>\n<blockquote>/g, '\n');
+  html = html.replace(/^#{1,3} (.+)$/gm, '<strong>$1</strong>');
+  html = html.replace(/^(---|___|\*\*\*)$/gm, '');
+  html = html.replace(/(^[\-\*] .+)\n\n+(?=[\-\*] )/gm, '$1\n');
+  html = html.replace(/(^\d+\. .+)\n\n+(?=\d+\. )/gm, '$1\n');
+  return html.split(/\n\n+/).map(p => {
+    p = p.trim(); if (!p) return '';
+    if (p.startsWith('<blockquote>')) return p;
+    if (/^[\-\*] /m.test(p)) return '<ul>' + p.split(/\n/).filter(l => l.trim()).map(l => '<li>' + l.replace(/^[\-\*] /, '') + '</li>').join('') + '</ul>';
+    if (/^\d+\. /m.test(p)) return '<ol>' + p.split(/\n/).filter(l => l.trim()).map(l => '<li>' + l.replace(/^\d+\. /, '') + '</li>').join('') + '</ol>';
+    return '<p>' + p.replace(/\n/g, '<br>') + '</p>';
+  }).join('');
+}
+
+function scrollChat() { msgsEl.scrollTop = msgsEl.scrollHeight; }
+
+function chatWelcome() {
+  const w = el('div', 'welcome');
+  w.append(el('h4', '', 'How can I help' + (firstName ? ', ' + firstName : '') + '?'));
+  w.append(el('div', '', 'Ask about the faith, pray with me, or tell me about a plan and I’ll offer to put it on your schedule.'));
+  const chips = el('div', 'chips');
+  ['What’s on my schedule this week?', 'Pray with me', 'What are today’s readings about?'].forEach(q => {
+    const b = el('button', 'chip', q); b.type = 'button'; b.addEventListener('click', () => sendChat(q)); chips.append(b);
+  });
+  w.append(chips);
+  return w;
+}
+
+function resetChat() {
+  chatMsgs = []; convId = null; extractionRan = false;
+  msgsEl.replaceChildren(chatWelcome());
+  document.getElementById('leftToday').textContent = '';
+}
+
+function addMsg(role, text, images) {
+  const w = msgsEl.querySelector('.welcome'); if (w) w.remove();
+  const d = el('div', 'msg ' + role);
+  if (role === 'ai') {
+    d.append(el('div', 'name mono', 'TrueCatholic'));
+    if (images && images[0] && images[0].url) {
+      const img = el('img'); img.src = images[0].url; img.alt = images[0].caption || images[0].alt || ''; img.loading = 'lazy'; d.append(img);
+      if (img.alt) d.append(el('div', 'cap', img.alt));
+    }
+    const body = el('div'); body.innerHTML = renderMarkdown(text); d.append(body);
+  } else {
+    d.textContent = text;
+  }
+  msgsEl.append(d); scrollChat();
+  return d;
+}
+
+function chatNote(text) { const n = el('div', 'msg note', text); msgsEl.append(n); scrollChat(); return n; }
+
+async function suggestFor(text) {
+  try {
+    const now = new Date();
+    return await api('POST', '/reminders/suggest', { text, today: dayKey(now), now_time: pad(now.getHours()) + ':' + pad(now.getMinutes()) });
+  } catch (e) { return null; }
+}
+
+function renderSuggestion(sg) {
+  const s = sg.suggestion;
+  const card = el('div', 'suggest');
+  card.append(el('div', 'label mono', 'Add to your schedule?'));
+  card.append(el('div', 'title', s.title));
+  card.append(el('div', 'line', describeWhen(s)));
+  if (s.place) card.append(el('div', 'line', s.place));
+  const rc = REMIND_CHOICES.find(x => x[0] === s.remind_minutes);
+  if (rc && s.remind_minutes !== null) card.append(el('div', 'line', 'Reminder: ' + rc[1].toLowerCase()));
+  if (sg.check) card.append(el('div', 'check', 'Please check: ' + sg.check));
+  const acts = el('div', 'acts');
+  const add = el('button', 'btn primary', 'Add'); add.type = 'button';
+  const change = el('button', 'btn', sg.check ? 'Fix and add' : 'Change'); change.type = 'button';
+  const no = el('button', 'btn link', 'No thanks'); no.type = 'button';
+  if (sg.check || !s.at_time) add.disabled = true;
+  const done = text => { acts.replaceWith(el('div', 'done', text)); const c = card.querySelector('.check'); if (c) c.remove(); };
+  add.addEventListener('click', async () => {
+    add.disabled = true;
+    try {
+      const out = await api('POST', '/reminders', s);
+      reminders = (reminders || []).concat([out.reminder]);
+      try { localStorage.setItem(cacheKey(), JSON.stringify(reminders)); } catch (x) {}
+      render(); done('Added to your schedule ✓');
+    } catch (e) { add.disabled = false; card.append(el('div', 'check', e.message)); }
+  });
+  change.addEventListener('click', () => { editor.hidden = false; renderForm(s, () => done('Added to your schedule ✓')); });
+  no.addEventListener('click', () => card.remove());
+  acts.append(add, change, no);
+  card.append(acts);
+  msgsEl.append(card); scrollChat();
+}
+
+async function sendChat(text) {
+  text = (text || '').trim();
+  if (!text || sending) return;
+  const t = await token();
+  if (!t) { chatNote('Please sign in first.'); return; }
+  sending = true; sendBtn.disabled = true;
+  input.value = ''; autosize();
+  chatMsgs.push({ role: 'user', content: text });
+  const userBubble = addMsg('user', text);
+  const typing = el('div', 'typing', '• • •'); msgsEl.append(typing); scrollChat();
+
+  if (!extractionRan) {
+    extractionRan = true;
+    fetch(API_BASE + '/memory/extract', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ exclude_conversation_id: convId }) }).catch(() => {});
+  }
+  const suggestion = PLAN_HINT.test(text) ? suggestFor(text) : Promise.resolve(null);
+  const body = { messages: chatMsgs.map(m => ({ role: m.role, content: m.content })), save_conversation: true, client: 'home' };
+  if (convId) body.conversation_id = convId;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45000);
+    const res = await fetch(API_BASE + '/chat', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal });
+    clearTimeout(timer);
+    typing.remove();
+    if (res.status === 429) {
+      chatMsgs.pop(); userBubble.remove();
+      chatNote('You’ve used today’s messages. They start again at midnight.');
+      input.value = text; autosize();
+    } else if (!res.ok) {
+      throw new Error('status ' + res.status);
+    } else {
+      const data = await res.json();
+      chatMsgs.push({ role: 'assistant', content: data.reply });
+      if (data.conversation_id) convId = data.conversation_id;
+      addMsg('ai', data.reply, data.images);
+      if (typeof data.haiku_remaining === 'number' && data.haiku_remaining <= 20) document.getElementById('leftToday').textContent = data.haiku_remaining + ' left today';
+      const sg = await suggestion;
+      if (sg && sg.suggestion) renderSuggestion(sg);
+    }
+  } catch (e) {
+    typing.remove();
+    chatMsgs.pop(); userBubble.remove();
+    chatNote('Couldn’t reach TrueCatholic just now. Please try again.');
+    input.value = text; autosize();
+  }
+  sending = false; sendBtn.disabled = !input.value.trim();
+}
+
+function autosize() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; sendBtn.disabled = sending || !input.value.trim(); }
+input.addEventListener('input', autosize);
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(input.value); } });
+document.getElementById('composer').addEventListener('submit', e => { e.preventDefault(); sendChat(input.value); });
+document.getElementById('newChatBtn').addEventListener('click', () => { if (!sending) resetChat(); });
+document.getElementById('openAppBtn').addEventListener('click', () => window.open('/app', '_blank', 'noopener'));
+
+// Voice: click to talk, click again (or pause) to stop; the words land in the box to check and send.
+(function () {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = document.getElementById('micBtn');
+  if (!SR) { mic.hidden = true; return; }
+  let rec = null, base = '';
+  mic.addEventListener('click', () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false;
+    base = input.value ? input.value.replace(/\s*$/, ' ') : '';
+    rec.onresult = ev => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; input.value = base + t; autosize(); };
+    rec.onend = () => { rec = null; mic.classList.remove('on'); input.focus(); };
+    rec.onerror = () => {};
+    mic.classList.add('on');
+    try { rec.start(); } catch (e) { rec = null; mic.classList.remove('on'); }
+  });
+})();
+
 // =============== EDITOR ===============
 const editor = document.getElementById('editor');
 const editorBody = document.getElementById('editorBody');
-document.getElementById('editBtn').addEventListener('click', openEditor);
+document.getElementById('editBtn').addEventListener('click', () => { if (status !== 'ready') return; editor.hidden = false; renderEntries(); });
 document.getElementById('editorClose').addEventListener('click', () => { editor.hidden = true; });
 editor.addEventListener('click', e => { if (e.target === editor) editor.hidden = true; });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !editor.hidden) editor.hidden = true; });
-
-function describe(r) {
-  const days = r.weekdays
-    ? (r.weekdays.length === 7 ? 'Every day' : r.weekdays.map(d => DAY_SHORT[d]).join(', '))
-    : new Date(r.on_date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-  const remind = REMIND_CHOICES.find(c => c[0] === r.remind_minutes);
-  return { line: days + ' · ' + fmtHHMM(r.at_time) + ' · ' + r.title, sub: [r.place, remind ? remind[1] : ''].filter(Boolean).join(' · ') };
-}
-
-function openEditor() {
-  if (!session) { alert('Sign in on the right first.'); return; }
-  editor.hidden = false;
-  renderEntries();
-}
 
 function renderEntries(errorText) {
   editorBody.replaceChildren();
-  if (status === 'unavailable') { editorBody.append(el('p', 'empty', 'The schedule isn’t available yet.')); return; }
   const add = el('button', 'btn primary', 'Add to schedule'); add.type = 'button';
   add.addEventListener('click', () => renderForm(null));
   editorBody.append(add);
@@ -532,9 +892,10 @@ function renderEntries(errorText) {
   const ul = el('ul', 'entries');
   if (!list.length) ul.append(el('li', 'empty', 'Nothing on the schedule yet.'));
   list.forEach(r => {
-    const d = describe(r);
     const li = el('li', 'entry');
-    const desc = el('div', 'desc', d.line); if (d.sub) desc.append(el('small', '', d.sub));
+    const desc = el('div', 'desc', describeWhen(r) + ' · ' + r.title);
+    const rc = REMIND_CHOICES.find(c => c[0] === r.remind_minutes);
+    const sub = [r.place, rc ? rc[1] : ''].filter(Boolean).join(' · '); if (sub) desc.append(el('small', '', sub));
     const edit = el('button', 'btn', 'Edit'); edit.type = 'button'; edit.addEventListener('click', () => renderForm(r));
     const del = el('button', 'btn danger', 'Delete'); del.type = 'button';
     del.addEventListener('click', async () => {
@@ -549,8 +910,9 @@ function renderEntries(errorText) {
   editorBody.append(ul);
 }
 
-function renderForm(r) {
-  const isNew = !r;
+// r with an id edits it; r without one (a suggestion) or null adds a new entry.
+function renderForm(r, onSaved) {
+  const isNew = !r || !r.id;
   const v = r ? Object.assign({}, r) : { kind: 'mass', title: '', place: '', weekdays: [0], on_date: null, at_time: '', remind_minutes: 45, note: '' };
   let repeat = v.weekdays ? 'weekly' : 'once';
   let days = new Set(v.weekdays || []);
@@ -559,6 +921,7 @@ function renderForm(r) {
   const form = el('form', 'form');
 
   const kindRow = el('div', 'chips');
+  const title = el('input'); title.type = 'text'; title.maxLength = 80; title.value = v.title || KIND_LABEL[kind];
   KINDS.forEach(k => {
     const b = el('button', 'chip', KIND_LABEL[k]); b.type = 'button'; b.setAttribute('aria-pressed', String(k === kind));
     b.addEventListener('click', () => {
@@ -570,8 +933,6 @@ function renderForm(r) {
     kindRow.append(b);
   });
   const kindLabel = el('label'); kindLabel.append('What', kindRow);
-
-  const title = el('input'); title.type = 'text'; title.maxLength = 80; title.value = v.title || KIND_LABEL[kind];
   const titleLabel = el('label'); titleLabel.append('Title', title);
   const place = el('input'); place.type = 'text'; place.maxLength = 120; place.value = v.place || ''; place.placeholder = 'For example, Most Holy Redeemer';
   const placeLabel = el('label'); placeLabel.append('Where', place);
@@ -581,7 +942,6 @@ function renderForm(r) {
   const onceBtn = el('button', 'chip', 'One time'); onceBtn.type = 'button';
   repeatRow.append(weeklyBtn, onceBtn);
   const repeatLabel = el('label'); repeatLabel.append('Repeats', repeatRow);
-
   const dayRow = el('div', 'chips');
   DAY_SHORT.forEach((name, i) => {
     const b = el('button', 'chip', name); b.type = 'button'; b.setAttribute('aria-pressed', String(days.has(i)));
@@ -591,7 +951,6 @@ function renderForm(r) {
   const dayLabel = el('label'); dayLabel.append('On', dayRow);
   const date = el('input'); date.type = 'date'; date.value = v.on_date || dayKey(new Date());
   const dateLabel = el('label'); dateLabel.append('Date', date);
-
   function syncRepeat() {
     weeklyBtn.setAttribute('aria-pressed', String(repeat === 'weekly'));
     onceBtn.setAttribute('aria-pressed', String(repeat === 'once'));
@@ -600,19 +959,19 @@ function renderForm(r) {
   weeklyBtn.addEventListener('click', () => { repeat = 'weekly'; syncRepeat(); });
   onceBtn.addEventListener('click', () => { repeat = 'once'; syncRepeat(); });
 
-  const time = el('input'); time.type = 'time'; time.required = true; time.value = v.at_time || '';
+  const time = el('input'); time.type = 'time'; time.value = v.at_time || '';
   const timeLabel = el('label'); timeLabel.append('Time', time);
   const remind = el('select');
   REMIND_CHOICES.forEach(([val, text], i) => { const o = el('option', '', text); o.value = String(i); if (val === v.remind_minutes) o.selected = true; remind.append(o); });
   const remindLabel = el('label'); remindLabel.append('Remind on screen', remind);
   const row = el('div', 'row2'); row.append(timeLabel, remindLabel);
-
   const note = el('input'); note.type = 'text'; note.maxLength = 300; note.value = v.note || ''; note.placeholder = 'Optional';
   const noteLabel = el('label'); noteLabel.append('Note', note);
 
   const err = el('p', 'error');
   const actions = el('div', 'form-actions');
-  const cancel = el('button', 'btn', 'Cancel'); cancel.type = 'button'; cancel.addEventListener('click', () => renderEntries());
+  const cancel = el('button', 'btn', 'Cancel'); cancel.type = 'button';
+  cancel.addEventListener('click', () => { if (onSaved) editor.hidden = true; else renderEntries(); });
   const save = el('button', 'btn primary', isNew ? 'Add' : 'Save'); save.type = 'submit';
   actions.append(cancel, save);
 
@@ -634,7 +993,8 @@ function renderForm(r) {
       const out = isNew ? await api('POST', '/reminders', body) : await api('PATCH', '/reminders/' + r.id, body);
       reminders = (reminders || []).filter(x => x.id !== out.reminder.id).concat([out.reminder]);
       try { localStorage.setItem(cacheKey(), JSON.stringify(reminders)); } catch (x) {}
-      render(); renderEntries();
+      render();
+      if (onSaved) { editor.hidden = true; onSaved(out.reminder); } else renderEntries();
     } catch (x) { err.textContent = x.message; save.disabled = false; }
   });
   syncRepeat();
@@ -642,7 +1002,12 @@ function renderForm(r) {
   title.focus();
 }
 
-// =============== FULL SCREEN ===============
+// =============== PRAYER, FULL SCREEN, KEYS ===============
+const prayer = document.getElementById('prayer');
+document.getElementById('michaelBtn').addEventListener('click', () => { prayer.hidden = false; });
+document.getElementById('prayerClose').addEventListener('click', () => { prayer.hidden = true; });
+prayer.addEventListener('click', e => { if (e.target === prayer) prayer.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { editor.hidden = true; prayer.hidden = true; } });
 document.getElementById('fullBtn').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   else document.documentElement.requestFullscreen().catch(() => {});
@@ -650,32 +1015,24 @@ document.getElementById('fullBtn').addEventListener('click', () => {
 
 // =============== LOOP ===============
 // A fresh page each new day (after 3 a.m.), so the chat starts a new
-// conversation and any site update arrives. Not while something is typed or
-// a reminder is up.
-function chatBusy() {
-  try {
-    const d = document.getElementById('chatFrame').contentDocument;
-    const box = d && d.querySelector('textarea');
-    return !!(box && box.value.trim());
-  } catch (e) { return false; }
-}
+// conversation and any site update arrives. Not mid-message or mid-reminder.
+function chatBusy() { return sending || !!input.value.trim(); }
 function maybeNewDay() {
   const now = new Date();
-  if (dayKey(now) !== loadedDay && now.getHours() >= 3 && !alertShowing && editor.hidden && !chatBusy()) location.reload();
+  if (dayKey(now) !== loadedDay && now.getHours() >= 3 && !alertShowing && editor.hidden && prayer.hidden && !chatBusy()) location.reload();
 }
-
 let lastMinute = -1;
 setInterval(() => {
   const now = new Date();
-  renderClock(now);
+  if (status === 'ready' || status === 'loading' || status === 'unavailable' || status === 'error') renderClock(now);
   if (now.getMinutes() !== lastMinute || alertShowing) { lastMinute = now.getMinutes(); render(); }
 }, 1000);
 setInterval(checkSession, 10000);
 setInterval(loadReminders, 5 * MIN);
 setInterval(maybeNewDay, MIN);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkSession(); loadReminders(); render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkSession(); loadReminders(); } });
 
-render();
+resetChat();
 checkSession();
 </script>
 </body>
