@@ -66,33 +66,28 @@
   .verse-ref { font-size: 0.66em; color: var(--text-dim); margin-top: 0.5em; }
   .semper { display: block; color: var(--text-mid); margin-top: 0.4em; }
 
-  /* The panel: a holy day of obligation, Sunday Mass, the next Confession, and
-     an appointment in the next day, one row each. */
-  .plan { padding: 0; display: flex; flex-direction: column; overflow-y: auto; }
-  .ob { flex: 1 0 auto; display: flex; align-items: center; gap: 0.5em 1.6em; padding: 0.85em 1.5em; }
-  .ob + .ob { border-top: 1px solid var(--line); }
-  .ob-text { flex: 1 0 auto; max-width: 100%; }   /* the words keep their room; the Mass times wrap */
-  .ob-side { flex: 0 1 auto; min-width: 0; }
-  .ob .tile-head { margin-bottom: 0.4em; }
-  .ob.holy .tile-head, .ob.sunday .tile-head { color: var(--gold); font-weight: 600; }
-  .ob.holy { background: var(--sun-soft); box-shadow: inset 6px 0 0 var(--gold); }
-  .ob.holy.near { background: rgba(160,126,44,0.2); }
-  .ob.holy.far { flex-grow: 0; }
-  .ob.soon { background: var(--accent-soft); box-shadow: inset 6px 0 0 var(--accent); }
-  .ob .feast { font-family: 'Playfair Display', serif; font-size: 1.5em; line-height: 1.15; }
-  .ob.holy.far .feast { font-size: 1.3em; }
-  .ob .when { font-size: 1.4em; font-weight: 600; line-height: 1.2; }
-  .ob.holy .when { font-size: 1.15em; font-weight: 500; margin-top: 0.1em; }
-  .ob .until { font-size: 1.1em; color: var(--accent); font-weight: 500; margin-top: 0.2em; }
-  .ob .sub { color: var(--text-mid); margin-top: 0.3em; }
-  .ob .hint { color: var(--text-mid); line-height: 1.35; max-width: 22em; }
-  .masses { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.4em 0.45em; }
-  .mtime { border: 1px solid var(--sun-line); border-radius: 8px; padding: 0.2em 0.6em; font-variant-numeric: tabular-nums; color: var(--text-mid); white-space: nowrap; }
-  .mtime small { font-size: 0.78em; color: var(--text-dim); margin-left: 0.3em; }
-  .mtime.next { background: var(--gold); border-color: var(--gold); color: var(--bg); font-weight: 600; }
-  .mtime.next small { color: inherit; }
-  .mtime.done { opacity: 0.45; text-decoration: line-through; }
-  .plan > .empty { margin: auto; padding: 1em 1.5em; }
+  /* The panel reads like the parish website: a heading, then one line per day
+     ("Saturday: 5:00 PM (Vigil)"). A holy day spans the top; Sunday Mass and
+     Confession sit side by side. */
+  .plan { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-content: center; gap: 1.5em 2.8em; padding: 1.5em 2.2em; overflow-y: auto; }
+  .sec { min-width: 0; }
+  .sec.holy, .sec.appt, .plan > .empty { grid-column: 1 / -1; }
+  .sec.holy { padding-bottom: 1.3em; border-bottom: 1px solid var(--line); }
+  .sec h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2em 0.6em; font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.45em; line-height: 1.2; }
+  .sec .ico { width: 1.75em; height: 1.75em; border: 1.5px solid var(--sun-line); border-radius: 50%; display: grid; place-items: center; color: var(--gold); flex: none; }
+  .sec .ico svg { width: 56%; height: 56%; }
+  .sec h3 .kind { font-family: 'Source Serif 4', serif; font-size: 0.6em; font-weight: 600; color: var(--gold); }
+  .sec.holy.near h3 { color: var(--gold); }
+  .sec-sub { color: var(--text-dim); margin-top: 0.5em; }
+  .lines { list-style: none; margin-top: 0.4em; font-size: 1.1em; line-height: 1.7; }
+  .lines .t { white-space: nowrap; }
+  .lines .t small { font-size: 0.86em; color: var(--text-mid); font-weight: 400; }
+  .lines .t.next { font-weight: 700; color: var(--gold); }
+  .lines .t.next small { color: inherit; }
+  .lines .t.done { opacity: 0.45; text-decoration: line-through; }
+  .lines .note { color: var(--text-mid); }
+  .sec .until { color: var(--accent); font-weight: 600; font-size: 1.05em; margin-top: 0.25em; }
+  .sec .hint { color: var(--text-mid); line-height: 1.45; margin-top: 0.45em; }
 
   .empty { color: var(--text-mid); line-height: 1.5; padding: 0.3em 0.55em; }
 
@@ -210,8 +205,8 @@
     #greeting { font-size: 32px; } .tb-links { font-size: 0.62em; gap: 1em; } .chat-head { padding: 0.8em 0.8em 0.65em; gap: 0.4em; }
     .tile:not(.chat):not(.plan) { padding: 0.8em 1.05em; }
     .verse { font-size: 19px; } .verse-ref { margin-top: 0.35em; } .semper { margin-top: 0.25em; }
-    .ob { padding: 0.55em 1.2em; } .ob .tile-head { margin-bottom: 0.3em; }
-    .ob .when { font-size: 1.22em; } .ob .feast, .ob.holy.far .feast { font-size: 1.22em; } .ob.holy .when { font-size: 1.02em; } .ob .until { font-size: 1em; } .ob .hint { font-size: 0.92em; }
+    .plan { padding: 1em 1.6em; gap: 0.9em 2.2em; } .sec.holy { padding-bottom: 0.8em; }
+    .sec h3 { font-size: 1.25em; } .sec-sub { margin-top: 0.3em; } .lines { font-size: 1em; line-height: 1.55; margin-top: 0.25em; } .sec .until { font-size: 1em; margin-top: 0.1em; }
     #dateNum { font-size: 64px; } #dateMonth { font-size: 28px; } #dateDow { font-size: 21px; }
     .week { font-size: 0.78em; } .wk-day { min-height: 0; padding: 0.35em 0.45em 0.45em; } .weekbox { padding-top: 0.6em; padding-bottom: 0.7em; }
   }
@@ -221,7 +216,7 @@
     .topbar { grid-template-columns: 1fr; justify-items: center; }
     #greeting { grid-column: 1; grid-row: 1; white-space: normal; text-align: center; }
     .tb-links.left, .tb-links.right { grid-column: 1; justify-self: center; }
-    .cards { grid-template-columns: 1fr; } .plan { overflow: visible; } .ob { flex-wrap: wrap; } .ob-text { flex-shrink: 1; } .masses { justify-content: flex-start; }
+    .cards { grid-template-columns: 1fr; } .plan { overflow: visible; grid-template-columns: 1fr; padding: 1.2em 1.4em; }
     .week { font-size: 0.7em; gap: 0.3em; } .wk-day { padding: 0.4em 0.3em; }
     .chat { height: 85vh; }
   }
@@ -529,23 +524,45 @@ function renderHeader(now) {
   if (link.href !== href) link.href = href;
 }
 
-// One row of the panel: a label, the main text, and (for Masses) the times on the right.
-function obRow(cls, icon, label) {
-  const row = el('article', 'ob ' + cls), text = el('div', 'ob-text');
-  const head = el('div', 'tile-head mono'); head.innerHTML = icon; head.append(document.createTextNode(label));
-  text.append(head); row.append(text);
-  return { row, text };
+// One section of the panel: an icon in a ring, a heading, an optional date line.
+function section(cls, icon, title, sub) {
+  const sec = el('section', 'sec ' + cls), h = el('h3'), ico = el('span', 'ico');
+  ico.innerHTML = icon; h.append(ico, document.createTextNode(title)); sec.append(h);
+  if (sub) sec.append(el('div', 'sec-sub', sub));
+  return sec;
 }
-function nextRow(cls, label, o, now, icon) {
-  const { row, text } = obRow(cls, icon, label);
-  if (o.start - now <= 60 * MIN) row.classList.add('soon');
-  if (o.r.title !== KIND_LABEL[o.r.kind]) text.append(el('div', 'sub', o.r.title));
-  text.append(el('div', 'when', whenText(o.start, now)));
-  const until = untilText(o.start, now); if (until) text.append(el('div', 'until', until));
-  const pl = placeLine(o.r); if (pl) text.append(el('div', 'sub', pl));
-  return row;
+function dayName(d, now) {
+  const diff = Math.round((startOfDay(d) - startOfDay(now)) / 86400000);
+  return diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : DAY_NAMES[d.getDay()];
 }
-function side(child) { const d = el('div', 'ob-side'); d.append(child); return d; }
+// What sets a time apart: Vigil, Spanish, Christmas… Nothing for a plain Mass or Confession.
+function tagOf(o) {
+  if (o.vigilTag) return o.vigilTag;
+  const t = o.r.title.trim();
+  if (o.r.kind === 'mass') return GENERIC_MASS.test(t) ? '' : t.replace(/\s*mass$/i, '');
+  return t.toLowerCase() === KIND_LABEL[o.r.kind].toLowerCase() ? '' : t;
+}
+// One line per day, as the parish lists them: "Sunday: 8:00 AM, 10:00 AM, 12:00 PM (Spanish)".
+// The next time is bold; past ones fade.
+function dayLines(list, now) {
+  const ul = el('ul', 'lines'), nextOne = list.find(o => !isDone(o, now));
+  let li = null, lastDay = null;
+  list.forEach(o => {
+    if (o.day !== lastDay) { li = el('li'); li.append(el('span', 'day', dayName(o.start, now) + ': ')); ul.append(li); lastDay = o.day; }
+    else li.append(', ');
+    const t = el('span', 't' + (o === nextOne ? ' next' : isDone(o, now) ? ' done' : ''), fmtTime(o.start));
+    const tag = tagOf(o); if (tag) t.append(el('small', '', ' (' + tag + ')'));
+    li.append(t);
+  });
+  return { ul, nextOne };
+}
+function addUntil(sec, o, now, word) {
+  let u = untilText(o.start, now);
+  if (!u) return;
+  if (word) u = u.replace(/^Start/, word + ' start').replace(new RegExp('^' + word + ' starting now'), word + ' is starting now');
+  sec.append(el('div', 'until', u));
+  if (o.start - now <= 60 * MIN) sec.classList.add('soon');
+}
 const ICON_MASS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10c0 5-2.2 8-5 8s-5-3-5-8zM12 11v7M8 21h8M9.5 18h5"/></svg>';
 const ICON_CONF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 21V8l7-5 7 5v13M9 21v-6h6v6M12 7v4M10.3 8.7h3.4"/></svg>';
 const ICON_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg>';
@@ -585,22 +602,9 @@ function isSundayMass(o) {
 const GENERIC_MASS = /^(sunday |vigil |daily |holy day )?mass$/i;
 function isDone(o, now) { return o.start <= now && now - o.start >= ongoingMs(o.r); }
 
-function massTimes(list, now, showDay) {
-  const box = el('div', 'masses');
-  const nextOne = list.find(o => !isDone(o, now));
-  list.forEach(o => {
-    const t = el('span', 'mtime' + (o === nextOne ? ' next' : isDone(o, now) ? ' done' : ''));
-    t.append((showDay ? DAY_SHORT[o.start.getDay()] + ' ' : '') + fmtTime(o.start));
-    const tag = o.vigilTag || (GENERIC_MASS.test(o.r.title.trim()) ? '' : o.r.title.replace(/\s*mass$/i, ''));
-    if (tag) t.append(el('small', '', tag));
-    box.append(t);
-  });
-  return { box, nextOne };
-}
-
 // The weekend that keeps this Sunday: the Saturday vigil and the Sunday Masses,
 // until the last of them is over.
-function sundayRow(occs, now) {
+function sundaySec(occs, now) {
   const base = startOfDay(now);
   for (let k = 0; k < 14; k++) {
     const sun = addDays(base, k);
@@ -609,24 +613,21 @@ function sundayRow(occs, now) {
     const list = occs.filter(o => isSundayMass(o) && (o.day === key || o.day === sat));
     if (!list.length || list.every(o => isDone(o, now))) continue;
     list.forEach(o => { if (o.day === sat) o.vigilTag = 'Vigil'; });
-    const { row, text } = obRow('sunday', ICON_MASS, 'Sunday Mass' + (list[0].r.place ? ' · ' + list[0].r.place : ''));
     const diff = Math.round((sun - base) / 86400000);
     const md = sun.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-    text.append(el('div', 'when', diff === 0 ? 'Today, ' + md : diff === 1 ? 'Tomorrow, ' + md : 'Sunday, ' + md));
-    const { box, nextOne } = massTimes(list, now, true);
-    const until = untilText(nextOne.start, now);
-    if (until) text.append(el('div', 'until', until.replace(/^Start/, (nextOne.vigilTag ? 'The vigil ' : 'Mass ') + 'start').replace(/^(The vigil|Mass) starting now/, '$1 is starting now')));
-    if (nextOne.start - now <= 60 * MIN) row.classList.add('soon');
-    row.append(side(box));
-    return row;
+    const sec = section('sunday', ICON_MASS, 'Sunday Mass', diff === 0 ? 'Today, ' + md : diff === 1 ? 'Tomorrow, ' + md : 'Sunday, ' + md);
+    const { ul, nextOne } = dayLines(list, now);
+    sec.append(ul);
+    addUntil(sec, nextOne, now, nextOne.vigilTag ? 'The vigil' : 'Mass');
+    return sec;
   }
-  const { row, text } = obRow('sunday', ICON_MASS, 'Sunday Mass');
-  text.append(el('div', 'sub', 'No Sunday Mass on your schedule. Add the times with “Edit schedule” at the top.'));
-  return row;
+  const sec = section('sunday', ICON_MASS, 'Sunday Mass');
+  sec.append(el('div', 'hint', 'No Sunday Mass on your schedule. Add the times with “Edit schedule” at the top.'));
+  return sec;
 }
 
-// A holy day of obligation in the next two weeks gets its own row, gold, at the top.
-function holyDayRow(occs, now) {
+// A holy day of obligation in the next two weeks spans the top of the panel.
+function holySec(occs, now) {
   const base = startOfDay(now);
   const h = holyDays(now.getFullYear()).concat(holyDays(now.getFullYear() + 1))
     .find(x => x.date >= base && x.date - base <= 14 * 86400000);
@@ -634,20 +635,44 @@ function holyDayRow(occs, now) {
   const list = occs.filter(o => { const m = holyMass(o); if (m && m.h.key === h.key) { o.vigilTag = m.vigil ? 'Vigil' : ''; return true; } return false; });
   if (list.length && list.every(o => isDone(o, now))) return null;
   const diff = Math.round((h.date - base) / 86400000);
-  const far = diff > 7;   // more than a week out: a slimmer row
-  const { row, text } = obRow('holy' + (diff <= 2 ? ' near' : '') + (far ? ' far' : ''), ICON_STAR, 'Holy Day of Obligation');
-  text.append(el('div', 'feast', h.name));
-  text.append(el('div', 'when', (diff === 0 ? 'Today, ' : diff === 1 ? 'Tomorrow, ' : '') + h.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })));
+  const sec = section('holy' + (diff <= 2 ? ' near' : ''), ICON_STAR, h.name,
+    (diff === 0 ? 'Today, ' : diff === 1 ? 'Tomorrow, ' : '') + h.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }));
+  sec.querySelector('h3').append(el('span', 'kind', 'Holy Day of Obligation'));
   if (list.length) {
-    const { box, nextOne } = massTimes(list, now, true);
-    const until = untilText(nextOne.start, now);
-    if (until) text.append(el('div', 'until', until));
-    row.append(side(box));
+    const { ul, nextOne } = dayLines(list, now);
+    sec.append(ul);
+    addUntil(sec, nextOne, now, 'Mass');
   } else {
-    row.append(side(el('div', 'hint', 'Mass times for this day aren’t on your schedule yet.' + (far ? '' : ' A Mass the evening before also counts.'))));
+    sec.append(el('div', 'hint', 'Mass times for this day aren’t on your schedule yet.' + (diff > 7 ? '' : ' A Mass the evening before also counts.')));
   }
-  return row;
+  return sec;
 }
+
+// Confession, the next time on each weekday, with any note ("Also by appointment") as its own line.
+function confSec(occs, now) {
+  // The next one on each weekday, like the parish list (never "Saturday" twice).
+  const seen = new Set();
+  const list = occs.filter(o => o.r.kind === 'confession' && !isDone(o, now) && !seen.has(o.start.getDay()) && seen.add(o.start.getDay()));
+  const sec = section('conf', ICON_CONF, 'Confession');
+  if (!list.length) {
+    sec.append(el('div', 'hint', 'No Confession on your schedule. Add the times with “Edit schedule” at the top.'));
+    return sec;
+  }
+  const { ul, nextOne } = dayLines(list, now);
+  [...new Set(list.map(o => o.r.note).filter(Boolean))].forEach(n => ul.append(el('li', 'note', n)));
+  sec.append(ul);
+  addUntil(sec, nextOne, now);
+  return sec;
+}
+
+// An appointment (or other entry) in the next day.
+function apptSec(o, now) {
+  const sec = section('appt', ICON_CAL, o.r.title, whenText(o.start, now));
+  if (o.r.place) sec.append(el('div', 'sec-sub', o.r.place));
+  addUntil(sec, o, now);
+  return sec;
+}
+
 function weekTime(d) {
   const t = el('span', 'wk-t');
   const [hm, ap] = fmtTime(d).split(/\s+/);
@@ -703,20 +728,13 @@ function render() {
   const upcoming = occs.filter(o => o.start > now);
   renderWeek(occs, now);
 
-  const rows = [];
-  const holyRow = holyDayRow(occs, now);
-  if (holyRow) rows.push(holyRow);
-  rows.push(sundayRow(occs, now));
-  const c = occs.find(o => o.r.kind === 'confession' && !isDone(o, now));
-  if (c) rows.push(nextRow('conf', 'Next Confession', c, now, ICON_CONF));
-  else {
-    const { row, text } = obRow('conf', ICON_CONF, 'Confession');
-    text.append(el('div', 'sub', 'No Confession on your schedule. Add the times with “Edit schedule” at the top.'));
-    rows.push(row);
-  }
+  const secs = [];
+  const holy = holySec(occs, now);
+  if (holy) secs.push(holy);
+  secs.push(sundaySec(occs, now), confSec(occs, now));
   const other = upcoming.find(o => o.r.kind !== 'mass' && o.r.kind !== 'confession' && o.r.kind !== 'prayer' && o.start - now < 24 * 60 * MIN);
-  if (other) rows.push(nextRow('appt', 'Next: ' + KIND_LABEL[other.r.kind], other, now, ICON_CAL));
-  panel.replaceChildren(...rows);
+  if (other) secs.push(apptSec(other, now));
+  panel.replaceChildren(...secs);
 
   checkAlerts(occs, now);
 }
