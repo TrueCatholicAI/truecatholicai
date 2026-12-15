@@ -167,6 +167,7 @@
   .form label { display: grid; gap: 0.3em; font-size: 0.9em; color: var(--text-mid); }
   .form input[type=text], .form input[type=date], .form input[type=time], .form select { font: inherit; color: var(--text); background: var(--tile-2); border: 1px solid var(--line); border-radius: 8px; padding: 0.45em 0.6em; }
   .form .chips { justify-content: flex-start; margin: 0; }
+  .form .hint { margin: -0.2em 0 0; font-size: 0.85em; color: var(--text-dim); }
   .form .chip[aria-pressed=true] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9em; }
   .form-actions { display: flex; gap: 0.6em; justify-content: flex-end; }
@@ -929,11 +930,15 @@ function renderForm(r, onSaved) {
       kind = k;
       kindRow.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       if (!title.value.trim() || title.value.trim() === oldDefault) title.value = KIND_LABEL[k];
+      syncKind();
     });
     kindRow.append(b);
   });
   const kindLabel = el('label'); kindLabel.append('What', kindRow);
   const titleLabel = el('label'); titleLabel.append('Title', title);
+  // Appointments keep only a short label and the place; the server stores no
+  // note and takes out any health detail (reason, tests, medication).
+  const apptHint = el('p', 'hint', 'Just a short label, like \u201cVA appointment\u201d, and where it is. Leave out what it is for.');
   const place = el('input'); place.type = 'text'; place.maxLength = 120; place.value = v.place || ''; place.placeholder = 'For example, Most Holy Redeemer';
   const placeLabel = el('label'); placeLabel.append('Where', place);
 
@@ -967,6 +972,11 @@ function renderForm(r, onSaved) {
   const row = el('div', 'row2'); row.append(timeLabel, remindLabel);
   const note = el('input'); note.type = 'text'; note.maxLength = 300; note.value = v.note || ''; note.placeholder = 'Optional';
   const noteLabel = el('label'); noteLabel.append('Note', note);
+  function syncKind() {
+    const appt = kind === 'appointment';
+    apptHint.hidden = !appt; noteLabel.hidden = appt;
+    title.placeholder = appt ? 'VA appointment' : '';
+  }
 
   const err = el('p', 'error');
   const actions = el('div', 'form-actions');
@@ -975,14 +985,14 @@ function renderForm(r, onSaved) {
   const save = el('button', 'btn primary', isNew ? 'Add' : 'Save'); save.type = 'submit';
   actions.append(cancel, save);
 
-  form.append(kindLabel, titleLabel, placeLabel, repeatLabel, dayLabel, dateLabel, row, noteLabel, err, actions);
+  form.append(kindLabel, titleLabel, apptHint, placeLabel, repeatLabel, dayLabel, dateLabel, row, noteLabel, err, actions);
   form.addEventListener('submit', async e => {
     e.preventDefault();
     err.textContent = '';
     if (repeat === 'weekly' && !days.size) { err.textContent = 'Choose at least one day.'; return; }
     if (!time.value) { err.textContent = 'Choose a time.'; return; }
     const body = {
-      kind, title: title.value, place: place.value, note: note.value,
+      kind, title: title.value, place: place.value, note: kind === 'appointment' ? null : note.value,
       weekdays: repeat === 'weekly' ? Array.from(days).sort((a, b) => a - b) : null,
       on_date: repeat === 'once' ? date.value : null,
       at_time: time.value.slice(0, 5),
@@ -998,6 +1008,7 @@ function renderForm(r, onSaved) {
     } catch (x) { err.textContent = x.message; save.disabled = false; }
   });
   syncRepeat();
+  syncKind();
   editorBody.append(form);
   title.focus();
 }
