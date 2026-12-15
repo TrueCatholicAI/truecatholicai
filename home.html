@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23C4A24E'/%3E%3Crect x='46' y='22' width='8' height='56' rx='2' fill='%230B0B10'/%3E%3Crect x='26' y='38' width='48' height='8' rx='2' fill='%230B0B10'/%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 
   :root {
     --accent: #8B2F2F; --accent-soft: rgba(139,47,47,0.07); --gold: #A07E2C;
@@ -34,66 +34,68 @@
 
   /* ---------- Layout ---------- */
   .dash {
-    display: grid; height: 100vh; gap: 14px; padding: 14px;
+    display: grid; height: 100vh; gap: 14px; padding: 4px 14px 14px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.22fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: "top top top" "a b chat" "week week chat";
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "top top top" "orders orders chat" "cards cards chat" "week week chat";
   }
-  .col { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; }
-  .col-a { grid-area: a; } .col-b { grid-area: b; }
-  .topbar { grid-area: top; display: flex; align-items: center; gap: 1.2em; padding: 0 0.4em; font-size: 0.7em; color: var(--text-dim); }
-  .topbar .brand { display: flex; align-items: center; gap: 0.6em; }
-  .topbar svg { width: 1.7em; height: 1.7em; }
-  .topbar .spacer { flex: 1; }
-  .topbar a, .topbar button { color: var(--text-dim); background: none; border: 0; text-decoration: none; padding: 0.3em 0.2em; }
-  .topbar a:hover, .topbar button:hover { color: var(--accent); }
+  /* Top band, on the page background: the greeting between his two emblems. */
+  .topbar { grid-area: top; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1em; }
+  .hero { grid-column: 2; display: flex; align-items: center; gap: clamp(16px, 1.6vw, 34px); }
+  .emblem { height: clamp(58px, 4.4vw, 92px); width: auto; display: block; }
+  #greeting { font-family: 'Playfair Display', serif; font-weight: 500; font-size: clamp(30px, 2.5vw, 52px); line-height: 1.1; white-space: nowrap; }
+  .tb-links { grid-column: 3; justify-self: end; align-self: start; display: flex; gap: 1.2em; font-size: 0.7em; color: var(--text-dim); padding-top: 0.3em; }
+  .tb-links a, .tb-links button { color: var(--text-dim); background: none; border: 0; text-decoration: none; padding: 0.3em 0.2em; }
+  .tb-links a:hover, .tb-links button:hover { color: var(--accent); }
 
   .tile { background: var(--tile); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 1.1em 1.3em; min-width: 0; min-height: 0; }
   .tile-head { display: flex; align-items: center; gap: 0.55em; font-size: 0.66em; color: var(--accent); margin-bottom: 0.7em; }
   .tile-head svg { width: 1.5em; height: 1.5em; flex: none; }
 
-  /* Clock */
-  .clock-tile { grid-area: clock; flex: none; padding-top: 1.3em; padding-bottom: 1.3em; }
-  .clock { display: flex; align-items: baseline; gap: 0.35em; line-height: 1; }
-  #time { font-family: 'Playfair Display', serif; font-size: clamp(60px, 6.2vw, 132px); letter-spacing: -0.01em; }
-  #ampm { font-family: 'Playfair Display', serif; font-size: clamp(24px, 2.2vw, 46px); color: var(--text-mid); }
-  #date { font-size: clamp(22px, 1.75vw, 36px); font-weight: 600; margin-top: 0.35em; }
-  #greeting { font-size: clamp(17px, 1.2vw, 25px); color: var(--text-mid); margin-top: 0.35em; }
+  /* Date box: the date, big. No clock: he has one elsewhere. */
+  .cards { grid-area: cards; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; min-height: 0; }
+  .stack { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; overflow-y: auto; }
+  .datebox { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  #dateDow { font-size: clamp(22px, 1.75vw, 38px); font-weight: 600; line-height: 1.1; }
+  #dateMonth { font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(28px, 2.4vw, 50px); line-height: 1.1; margin-top: 0.12em; }
+  #dateNum { font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(72px, 6.4vw, 136px); line-height: 1; font-variant-numeric: lining-nums; }
+  #dateYear { font-size: clamp(16px, 1.1vw, 23px); color: var(--text-dim); margin-top: 0.25em; }
 
-  /* Orders of the Day */
-  .orders { grid-area: orders; flex: none; display: flex; flex-direction: column; }
-  .verse { font-style: italic; font-size: 1.12em; line-height: 1.45; }
+  /* Standing Orders: the same verse and mission every day. */
+  .orders { grid-area: orders; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 1.6em; padding-top: 0.8em; padding-bottom: 0.85em; }
+  .orders .tile-head { grid-column: 1 / -1; }
+  .verse { font-style: italic; font-size: 1.15em; line-height: 1.45; }
   .verse-ref { font-size: 0.62em; color: var(--text-dim); margin-top: 0.45em; }
-  .mission { margin-top: 0.9em; padding-top: 0.8em; border-top: 1px solid var(--line); }
+  .mission { padding-left: 1.4em; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
   .mission .label { font-size: 0.62em; color: var(--accent); }
   .mission p { margin-top: 0.3em; font-weight: 500; line-height: 1.4; }
-  .orders-foot { margin-top: auto; padding-top: 0.9em; display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; }
-  .orders-foot small { color: var(--text-dim); flex: 1; min-width: 12em; line-height: 1.35; }
+  .orders-foot { margin-top: auto; padding-top: 0.7em; }
+  .semper { display: block; color: var(--text-dim); margin-top: 0.75em; line-height: 1.35; }
   .btn-michael { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 0.45em 1.1em; font-weight: 600; display: inline-flex; align-items: center; gap: 0.45em; }
   .btn-michael svg { width: 1.1em; height: 1.1em; }
 
-  /* Next Mass / Confession / appointment */
-  .next-col { grid-area: next; flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
-  .next-card { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; min-height: 6.4em; padding-top: 0.8em; padding-bottom: 0.8em; }
+  /* Obligations (Sunday Mass, holy days), Confession, an appointment */
+  .next-card { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; min-height: 6.4em; padding-top: 0.7em; padding-bottom: 0.7em; }
+  .oblig { background: linear-gradient(var(--sun-soft), var(--sun-soft)), var(--tile); border-color: var(--sun-line); }
+  .oblig .tile-head { color: var(--gold); font-weight: 600; }
+  .oblig .feast { font-family: 'Playfair Display', serif; font-size: 1.5em; line-height: 1.15; }
+  .oblig.holy .when { font-size: 1.2em; }
+  .oblig.far { flex-grow: 0; } .oblig.far .feast { font-size: 1.3em; } .oblig.far .when { font-size: 1.05em; }
+  .oblig.holy { border: 2px solid var(--gold); }
+  .oblig.holy.near { background: linear-gradient(rgba(160,126,44,0.2), rgba(160,126,44,0.2)), var(--tile); }
+  .masses { display: flex; flex-wrap: wrap; gap: 0.35em 0.45em; margin-top: 0.55em; }
+  .mtime { border: 1px solid var(--sun-line); border-radius: 8px; padding: 0.15em 0.55em; font-variant-numeric: tabular-nums; color: var(--text-mid); }
+  .mtime small { font-size: 0.78em; color: var(--text-dim); margin-left: 0.3em; }
+  .mtime.next { background: var(--gold); border-color: var(--gold); color: var(--bg); font-weight: 600; }
+  .mtime.next small { color: inherit; }
+  .mtime.done { opacity: 0.45; text-decoration: line-through; }
+  .oblig .hint { margin-top: 0.4em; color: var(--text-mid); line-height: 1.35; }
   .next-card.soon { border: 2px solid var(--accent); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--tile); }
   .next-card .when { font-size: 1.45em; font-weight: 600; line-height: 1.2; }
   .next-card .until { font-size: 1.12em; color: var(--accent); font-weight: 500; margin-top: 0.2em; }
   .next-card .sub { color: var(--text-mid); margin-top: 0.3em; }
   .next-card .tile-head { margin-bottom: 0.45em; }
 
-  /* Schedule */
-  .sched { grid-area: sched; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-  .sched-scroll { overflow-y: auto; min-height: 0; flex: 1; padding: 0 0.3em 1.6em 0; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6em), transparent); }
-  .sched h3 { font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 0.62em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); margin: 1em 0 0.4em; }
-  .sched h3:first-child { margin-top: 0; }
-  .items { list-style: none; display: flex; flex-direction: column; gap: 0.2em; }
-  .item { display: grid; grid-template-columns: 5.2em 1fr auto; gap: 0.6em; align-items: baseline; padding: 0.38em 0.55em; border-radius: 10px; }
-  .item .t { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .item .what small { display: block; color: var(--text-dim); font-size: 0.8em; line-height: 1.3; }
-  .item.now { background: var(--accent-soft); outline: 1px solid var(--accent); }
-  .item.past { opacity: 0.45; }
-  .badge { font-size: 0.6em; color: var(--accent); }
-  .day-head { font-weight: 600; color: var(--text-mid); margin: 0.75em 0 0.15em 0.55em; }
   .empty { color: var(--text-mid); line-height: 1.5; padding: 0.3em 0.55em; }
 
   /* The week: today and the next six days. Sunday Mass (and the Saturday
@@ -112,11 +114,15 @@
   .wk-t { display: block; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .wk-t small { font-size: 0.72em; font-weight: 500; margin-left: 0.15em; }
   .wk-what { display: block; font-size: 0.82em; color: var(--text-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wk-ev.sun-mass { background: var(--gold); color: var(--bg); border-radius: 7px; padding: 0.3em 0.4em; }
+  .wk-ev.sun-mass { background: var(--gold); color: var(--bg); border-radius: 7px; padding: 0.22em 0.4em; }
   .wk-ev.sun-mass .wk-what { color: inherit; font-weight: 600; }
   .wk-ev.daily { opacity: 0.5; font-size: 0.86em; }
   .wk-ev.daily .wk-t { font-weight: 400; }
   .wk-ev.past { opacity: 0.35; }
+  .wk-day.holy { background: var(--sun-soft); border: 2px solid var(--gold); }
+  .wk-holy { font-size: 0.72em; font-weight: 600; color: var(--gold); line-height: 1.2; }
+  .wk-ev.kind-confession { border: 1.5px solid var(--accent); border-radius: 7px; padding: 0.25em 0.4em; }
+  .wk-ev.kind-confession .wk-what { color: var(--accent); font-weight: 600; }
 
   /* Chat */
   .chat { grid-area: chat; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
@@ -147,8 +153,10 @@
   .composer textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   .round { width: 2.6em; height: 2.6em; border-radius: 50%; border: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .round svg { width: 1.2em; height: 1.2em; }
-  .mic { background: var(--tile-2); border: 1px solid var(--line); color: var(--text-mid); }
-  .mic.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .mic { background: var(--tile-2); border: 1px solid var(--line); color: var(--text-mid); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform 0.18s ease, background-color 0.2s ease; }
+  .mic.on { background: var(--accent); color: var(--bg); border-color: var(--accent); transform: scale(1.2); box-shadow: 0 0 0 6px var(--accent-soft); }
+  .mic.cancel { background: var(--text-dim); border-color: var(--text-dim); box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { .mic { transition: none; } }
   .send { background: var(--accent); color: var(--bg); }
   .send:disabled { opacity: 0.4; cursor: default; }
 
@@ -201,12 +209,27 @@
   .gate h1 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 1.8em; margin-bottom: 0.5em; }
   .gate p { color: var(--text-mid); margin-bottom: 1.2em; }
 
+  /* Short screens (a laptop): tighter, so the obligations stay in view. */
+  @media (max-height: 860px) and (min-width: 1001px) {
+    .dash { gap: 10px; padding: 4px 10px 10px; } .cards, .stack { gap: 10px; }
+    .emblem { height: 52px; } #greeting { font-size: 32px; }
+    .tile:not(.chat) { padding: 0.8em 1.05em; }
+    .orders { padding-top: 0.65em; padding-bottom: 0.7em; } .verse { font-size: 1em; } .semper { margin-top: 0.45em; } .orders-foot { padding-top: 0.45em; }
+    .next-card { min-height: 0; padding-top: 0.55em; padding-bottom: 0.55em; }
+    .next-card .when { font-size: 1.25em; } .oblig .feast { font-size: 1.3em; } .oblig .hint { margin-top: 0.3em; font-size: 0.92em; } .masses { margin-top: 0.4em; }
+    #dateNum { font-size: 64px; } #dateMonth { font-size: 28px; } #dateDow { font-size: 21px; }
+    .week { font-size: 0.78em; } .wk-day { min-height: 0; padding: 0.35em 0.45em 0.45em; } .weekbox { padding-top: 0.6em; padding-bottom: 0.7em; }
+  }
   @media (max-width: 1000px) {
     body { overflow: auto; }
-    .dash { height: auto; grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "top" "clock" "next" "week" "orders" "sched" "chat"; }
+    .dash { height: auto; grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "top" "orders" "cards" "week" "chat"; }
+    .topbar { grid-template-columns: 1fr; justify-items: center; }
+    .hero { grid-column: 1; } #greeting { white-space: normal; text-align: center; }
+    .tb-links { grid-column: 1; justify-self: center; }
+    .orders { grid-template-columns: 1fr; } .mission { padding-left: 0; border-left: 0; margin-top: 0.9em; padding-top: 0.8em; border-top: 1px solid var(--line); }
+    .cards { grid-template-columns: 1fr; } .stack { overflow: visible; }
     .week { font-size: 0.7em; gap: 0.3em; } .wk-day { padding: 0.4em 0.3em; }
-    .col { display: contents; }
-    .chat { height: 85vh; } .sched { max-height: 70vh; }
+    .chat { height: 85vh; }
   }
 </style>
 </head>
@@ -220,43 +243,44 @@
 </div>
 
 <main class="dash" id="dash" hidden>
-  <header class="topbar mono">
-    <span class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#C4A24E"/><rect x="46" y="22" width="8" height="56" rx="2" fill="#0B0B10"/><rect x="26" y="38" width="48" height="8" rx="2" fill="#0B0B10"/></svg>TrueCatholic AI</span>
-    <span class="spacer"></span>
-    <a id="readingsLink" href="https://bible.usccb.org/bible/readings" target="_blank" rel="noopener">Today's readings</a>
-    <button id="editBtn" type="button">Edit schedule</button>
-    <button id="fullBtn" type="button">Full screen</button>
+  <header class="topbar">
+    <div class="hero">
+      <img class="emblem" id="emblemL" alt="Eagle, Globe and Anchor of the United States Marine Corps" width="100" height="100" hidden>
+      <h1 id="greeting"></h1>
+      <img class="emblem" id="emblemR" alt="Emblem of the Knights of Columbus" width="100" height="100" hidden>
+    </div>
+    <nav class="tb-links mono" aria-label="Page">
+      <a id="readingsLink" href="https://bible.usccb.org/bible/readings" target="_blank" rel="noopener">Today's readings</a>
+      <button id="editBtn" type="button">Edit schedule</button>
+      <button id="fullBtn" type="button">Full screen</button>
+    </nav>
   </header>
 
-  <div class="col col-a">
-  <section class="tile clock-tile" aria-label="Clock">
-    <div class="clock"><span id="time">–</span><span id="ampm"></span></div>
-    <div id="date"></div>
-    <div id="greeting"></div>
-  </section>
-
-  <section class="next-col" id="nextCol" aria-label="Next"></section>
-  </div>
-
-  <div class="col col-b">
-  <section class="tile orders" aria-label="Orders of the Day">
-    <div class="tile-head mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2.5l7.5 3v6c0 4.6-3.2 8.6-7.5 10-4.3-1.4-7.5-5.4-7.5-10v-6l7.5-3z"/><path d="M12 7v9M8.5 10.5h7"/></svg>Orders of the Day</div>
-    <div class="verse" id="verse"></div>
-    <div class="verse-ref mono" id="verseRef"></div>
-    <div class="mission"><div class="label mono">Today's mission</div><p id="mission"></p></div>
-    <div class="orders-foot">
-      <small>Your Confirmation made you a soldier of Jesus Christ. Semper fidelis.</small>
-      <button class="btn-michael" id="michaelBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v14M8 6h8M12 16l-3 6M12 16l3 6"/></svg>Saint Michael, defend us</button>
+  <section class="tile orders" aria-label="Standing Orders">
+    <div class="tile-head mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2.5l7.5 3v6c0 4.6-3.2 8.6-7.5 10-4.3-1.4-7.5-5.4-7.5-10v-6l7.5-3z"/><path d="M12 7v9M8.5 10.5h7"/></svg>Standing Orders</div>
+    <div>
+      <div class="verse" id="verse">“Put you on the armour of God, that you may be able to stand against the deceits of the devil.”</div>
+      <div class="verse-ref mono" id="verseRef">Ephesians 6:11 · Douay-Rheims</div>
+      <small class="semper">Your Confirmation made you a soldier of Jesus Christ. Semper fidelis.</small>
+    </div>
+    <div class="mission">
+      <div class="label mono">Your mission</div>
+      <p id="mission">Ask Saint Joseph, protector of the Holy Family, to stand guard over your home.</p>
+      <div class="orders-foot">
+        <button class="btn-michael" id="michaelBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v14M8 6h8M12 16l-3 6M12 16l3 6"/></svg>Saint Michael, defend us</button>
+      </div>
     </div>
   </section>
 
-  <section class="tile sched" aria-label="Schedule">
-    <div class="tile-head mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Schedule</div>
-    <div class="sched-scroll">
-      <h3>Today</h3><ul class="items" id="todayList"></ul>
-      <h3>Coming up</h3><div id="weekList"></div>
-    </div>
-  </section>
+  <div class="cards">
+    <section class="tile datebox" aria-label="Today's date">
+      <div id="dateDow"></div>
+      <div id="dateMonth"></div>
+      <div id="dateNum"></div>
+      <div id="dateYear"></div>
+    </section>
+    <section class="stack" id="obligCol" aria-label="Mass obligations"></section>
+    <section class="stack" id="confCol" aria-label="Confession and appointments"></section>
   </div>
 
   <section class="tile weekbox" aria-label="This week">
@@ -274,7 +298,7 @@
     <div class="msgs" id="msgs"></div>
     <form class="composer" id="composer">
       <textarea id="chatInput" rows="1" placeholder="Ask about the faith, or tell me about a plan…" aria-label="Message"></textarea>
-      <button class="round mic" id="micBtn" type="button" title="Speak" aria-label="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+      <button class="round mic" id="micBtn" type="button" title="Hold to talk" aria-label="Hold to talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
       <button class="round send" id="sendBtn" type="submit" title="Send" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
     </form>
   </section>
@@ -335,67 +359,6 @@ const CHIME_TIMES = 3;
 // A message that reads like a plan gets a suggested schedule entry.
 const PLAN_HINT = /\b(mon|tues|wednes|thurs|fri|satur|sun)days?\b|\btomorrow\b|\btonight\b|\bnext week\b|\b(jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\bmay\s+\d{1,2}\b|\b\d{1,2}(st|nd|rd|th)\b|\b\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)(?![a-z])|\bo'?clock\b|\bremind me\b|\bappointment\b|\bnoon\b/i;
 
-// =============== ORDERS OF THE DAY ===============
-// Douay-Rheims (public domain). Psalms keep the Vulgate number, with the
-// Hebrew number in brackets for modern Bibles.
-const VERSES = [
-  ['Finally, brethren, be strengthened in the Lord, and in the might of his power.', 'Ephesians 6:10'],
-  ['Put you on the armour of God, that you may be able to stand against the deceits of the devil.', 'Ephesians 6:11'],
-  ['Labour as a good soldier of Christ Jesus.', '2 Timothy 2:3'],
-  ['Blessed be the Lord my God, who teacheth my hands to fight, and my fingers to war.', 'Psalm 143 (144):1'],
-  ['Be sober and watch: because your adversary the devil, as a roaring lion, goeth about seeking whom he may devour. Whom resist ye, strong in faith.', '1 Peter 5:8–9'],
-  ['Behold I command thee, take courage, and be strong. Fear not and be not dismayed: because the Lord thy God is with thee in all things whatsoever thou shalt go to.', 'Joshua 1:9'],
-  ['In all things taking the shield of faith, wherewith you may be able to extinguish all the fiery darts of the most wicked one.', 'Ephesians 6:16'],
-  ['I have fought a good fight, I have finished my course, I have kept the faith.', '2 Timothy 4:7'],
-  ['For he hath given his angels charge over thee; to keep thee in all thy ways.', 'Psalm 90 (91):11'],
-  ['Be subject therefore to God, but resist the devil, and he will fly from you.', 'James 4:7'],
-  ['The Lord will fight for you, and you shall hold your peace.', 'Exodus 14:14'],
-  ['And take unto you the helmet of salvation, and the sword of the Spirit (which is the word of God).', 'Ephesians 6:17'],
-  ['Fight the good fight of faith: lay hold on eternal life, whereunto thou art called.', '1 Timothy 6:12'],
-  ['The Lord is my light and my salvation, whom shall I fear? The Lord is the protector of my life: of whom shall I be afraid?', 'Psalm 26 (27):1'],
-  ['Do manfully and be of good heart: fear not, nor be ye dismayed at their sight: for the Lord thy God he himself is thy leader, and will not leave thee nor forsake thee.', 'Deuteronomy 31:6'],
-  ['But in all these things we overcome, because of him that hath loved us.', 'Romans 8:37'],
-  ['Watch ye, stand fast in the faith, do manfully, and be strengthened.', '1 Corinthians 16:13'],
-  ['Fear not, for I am with thee: turn not aside, for I am thy God: I have strengthened thee, and have helped thee, and the right hand of my just one hath upheld thee.', 'Isaiah 41:10'],
-  ['The night is passed, and the day is at hand. Let us therefore cast off the works of darkness, and put on the armour of light.', 'Romans 13:12'],
-  ['And there was a great battle in heaven, Michael and his angels fought with the dragon.', 'Apocalypse 12:7'],
-  ['For the weapons of our warfare are not carnal, but mighty to God unto the pulling down of fortifications.', '2 Corinthians 10:4'],
-  ['But God is faithful, who will strengthen and keep you from evil.', '2 Thessalonians 3:3'],
-  ['For though I should walk in the midst of the shadow of death, I will fear no evils, for thou art with me.', 'Psalm 22 (23):4'],
-  ['But let us, who are of the day, be sober, having on the breastplate of faith and charity, and for a helmet the hope of salvation.', '1 Thessalonians 5:8'],
-  ['In the world you shall have distress: but have confidence, I have overcome the world.', 'John 16:33'],
-  ['Fear ye not, and be not dismayed at this multitude: for the battle is not yours, but God’s.', '2 Paralipomenon (Chronicles) 20:15'],
-  ['I can do all these things in him who strengtheneth me.', 'Philippians 4:13'],
-  ['Behold I am with you all days, even to the consummation of the world.', 'Matthew 28:20'],
-  ['He shall say to the Lord: Thou art my protector, and my refuge: my God, in him will I trust.', 'Psalm 90 (91):2'],
-  ['And thou hast girded me with strength unto battle.', 'Psalm 17 (18):40'],
-  ['My grace is sufficient for thee; for power is made perfect in infirmity.', '2 Corinthians 12:9'],
-];
-const MISSIONS = [
-  'Pray the Saint Michael prayer this morning. The button is just below.',
-  'Pray one decade of the Rosary. It is the weapon Our Lady put in our hands.',
-  'Pray for the Marines you served with, the living and the dead.',
-  'Make the Sign of the Cross before every meal today.',
-  'Do one kind thing for someone today, and tell no one.',
-  'Before bed, thank God for three things and ask His pardon for one.',
-  'Give God your whole day with a Morning Offering.',
-  'Read today’s Gospel. The link is at the top of the screen.',
-  'Pray for your family, one by one, by name.',
-  'Guard your tongue today: no complaining, no harsh words.',
-  'Ask Saint Martin of Tours, the soldier who cut his cloak in half for a beggar, to make you generous today.',
-  'Ask Saint Sebastian, the soldier who would not deny Christ, for courage.',
-  'Ask Saint Joseph, protector of the Holy Family, to stand guard over your home.',
-  'Pray for a priest you know, and for your parish.',
-  'Offer up one hard thing today for the souls in Purgatory.',
-  'Ask Father Vincent Capodanno, the Navy chaplain who died serving Marines in Vietnam, to pray for you and your brothers.',
-  'Pray the Our Father slowly, one line at a time.',
-  'Visit Jesus in the Blessed Sacrament if you can, or make a spiritual communion.',
-  'Ask your Guardian Angel to stand watch with you today.',
-  'Pray for someone who has hurt you.',
-  'Ask Saint Joan of Arc, who led soldiers for God, for courage to do what is right.',
-  'Ask Saint Ignatius of Loyola, a soldier who became a saint, to help you serve God well today.',
-];
-
 // =============== THEME ===============
 (function () {
   let t = null;
@@ -423,7 +386,6 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 function ongoingMs(r) { return (r.kind === 'prayer' ? 20 : 60) * MIN; }
 function escapeHTML(str) { const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
-function dayIndex(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
 
 function occurrences(list, now, days) {
   const out = [];
@@ -586,11 +548,11 @@ function showGate(title, text, btn) {
   document.getElementById('gateBtn').textContent = btn;
 }
 
-function renderClock(now) {
-  const parts = fmtTime(now).split(' ');
-  document.getElementById('time').textContent = parts[0];
-  document.getElementById('ampm').textContent = parts[1] || '';
-  document.getElementById('date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+function renderHeader(now) {
+  document.getElementById('dateDow').textContent = DAY_NAMES[now.getDay()];
+  document.getElementById('dateMonth').textContent = now.toLocaleDateString('en-US', { month: 'long' });
+  document.getElementById('dateNum').textContent = String(now.getDate());
+  document.getElementById('dateYear').textContent = String(now.getFullYear());
   const h = now.getHours();
   const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   document.getElementById('greeting').textContent = part + (firstName ? ', ' + firstName : '') + '.';
@@ -599,17 +561,15 @@ function renderClock(now) {
   if (link.href !== href) link.href = href;
 }
 
-function renderOrders(now, todays) {
-  const idx = dayIndex(now);
-  const v = VERSES[((idx % VERSES.length) + VERSES.length) % VERSES.length];
-  document.getElementById('verse').textContent = '“' + v[0] + '”';
-  document.getElementById('verseRef').textContent = v[1] + ' · Douay-Rheims';
-  let mission = MISSIONS[((idx % MISSIONS.length) + MISSIONS.length) % MISSIONS.length];
-  const conf = (todays || []).find(o => o.r.kind === 'confession' && o.start > now);
-  const mass = (todays || []).find(o => o.r.kind === 'mass' && o.start > now);
-  if (conf) mission = 'Confession today at ' + fmtTime(conf.start) + (conf.r.place ? ' at ' + conf.r.place : '') + '. Report in: Christ is waiting to forgive you and make you strong.';
-  else if (now.getDay() === 0 && mass) mission = 'It is the Lord’s Day. Go to Mass at ' + fmtTime(mass.start) + (mass.r.place ? ' at ' + mass.r.place : '') + ' and receive Him.';
-  document.getElementById('mission').textContent = mission;
+let emblemsShown = false;
+function showEmblems() {
+  if (emblemsShown) return;
+  emblemsShown = true;
+  [['emblemL', '/home-assets/usmc-emblem.png'], ['emblemR', '/home-assets/kofc-emblem.png']].forEach(([id, src]) => {
+    const img = document.getElementById(id);
+    img.onload = () => { img.hidden = false; };
+    img.src = src;
+  });
 }
 
 function nextCard(label, o, now, icon) {
@@ -625,12 +585,107 @@ function nextCard(label, o, now, icon) {
 }
 const ICON_MASS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10c0 5-2.2 8-5 8s-5-3-5-8zM12 11v7M8 21h8M9.5 18h5"/></svg>';
 const ICON_CONF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 21V8l7-5 7 5v13M9 21v-6h6v6M12 7v4M10.3 8.7h3.4"/></svg>';
+const ICON_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg>';
 const ICON_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 
+// =============== OBLIGATIONS ===============
+// Holy days of obligation in the United States. On a Saturday or a Monday,
+// January 1, August 15 and November 1 carry no obligation; on a Sunday the
+// Sunday Mass covers it. December 8 and Christmas always do. The Ascension is
+// kept on the following Sunday in Florida (Province of Miami).
+function holyDays(year) {
+  const out = [];
+  [[1, 1, 'Mary, Mother of God', true], [8, 15, 'The Assumption', true], [11, 1, 'All Saints', true],
+   [12, 8, 'The Immaculate Conception', false], [12, 25, 'Christmas', false]].forEach(([m, d, name, satMon]) => {
+    const date = new Date(year, m - 1, d), dow = date.getDay();
+    if (dow === 0 || (satMon && (dow === 1 || dow === 6))) return;
+    out.push({ date, name, key: dayKey(date), eve: dayKey(addDays(date, -1)) });
+  });
+  return out;
+}
+function holyDayOn(key) {
+  return holyDays(Number(key.slice(0, 4))).find(h => h.key === key) || null;
+}
+// A Mass that keeps a holy day: one entered for that date, or for the evening before.
+function holyMass(o) {
+  if (o.r.kind !== 'mass' || !o.r.on_date) return null;
+  const h = holyDayOn(o.day);
+  if (h) return { h, vigil: false };
+  const next = holyDayOn(dayKey(addDays(o.start, 1)));
+  return next && o.r.at_time >= '16:00' ? { h: next, vigil: true } : null;
+}
 // Sunday Mass, or the Saturday vigil (a Saturday Mass from 4 PM on).
 function isSundayMass(o) {
   const d = o.start.getDay();
   return o.r.kind === 'mass' && (d === 0 || (d === 6 && o.r.at_time >= '16:00'));
+}
+const GENERIC_MASS = /^(sunday |vigil |daily |holy day )?mass$/i;
+function isDone(o, now) { return o.start <= now && now - o.start >= ongoingMs(o.r); }
+
+function massTimes(list, now, showDay) {
+  const box = el('div', 'masses');
+  const nextOne = list.find(o => !isDone(o, now));
+  list.forEach(o => {
+    const t = el('span', 'mtime' + (o === nextOne ? ' next' : isDone(o, now) ? ' done' : ''));
+    t.append((showDay ? DAY_SHORT[o.start.getDay()] + ' ' : '') + fmtTime(o.start));
+    const tag = o.vigilTag || (GENERIC_MASS.test(o.r.title.trim()) ? '' : o.r.title.replace(/\s*mass$/i, ''));
+    if (tag) t.append(el('small', '', tag));
+    box.append(t);
+  });
+  return { box, nextOne };
+}
+
+// The weekend that keeps this Sunday: the Saturday vigil and the Sunday Masses,
+// until the last of them is over.
+function sundayCard(occs, now) {
+  const base = startOfDay(now);
+  for (let k = 0; k < 14; k++) {
+    const sun = addDays(base, k);
+    if (sun.getDay() !== 0) continue;
+    const sat = dayKey(addDays(sun, -1)), key = dayKey(sun);
+    const list = occs.filter(o => isSundayMass(o) && (o.day === key || o.day === sat));
+    if (!list.length || list.every(o => isDone(o, now))) continue;
+    list.forEach(o => { if (o.day === sat) o.vigilTag = 'Vigil'; });
+    const card = el('article', 'tile next-card oblig');
+    const head = el('div', 'tile-head mono'); head.innerHTML = ICON_MASS; head.append(document.createTextNode('Sunday Mass' + (list[0].r.place ? ' · ' + list[0].r.place : '')));
+    const diff = Math.round((sun - base) / 86400000);
+    const md = sun.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+    card.append(head, el('div', 'when', diff === 0 ? 'Today, ' + md : diff === 1 ? 'Tomorrow, ' + md : 'Sunday, ' + md));
+    const { box, nextOne } = massTimes(list, now, true);
+    const until = untilText(nextOne.start, now);
+    if (until) card.append(el('div', 'until', until.replace(/^Start/, (nextOne.vigilTag ? 'The vigil ' : 'Mass ') + 'start').replace(/^(The vigil|Mass) starting now/, '$1 is starting now')));
+    if (nextOne.start - now <= 60 * MIN) card.classList.add('soon');
+    card.append(box);
+    return card;
+  }
+  const t = el('article', 'tile next-card oblig');
+  t.append(el('div', 'empty', 'No Sunday Mass on your schedule. Add the times with “Edit schedule” at the top.'));
+  return t;
+}
+
+// A holy day of obligation in the next two weeks gets its own card, gold.
+function holyDayCard(occs, now) {
+  const base = startOfDay(now);
+  const h = holyDays(now.getFullYear()).concat(holyDays(now.getFullYear() + 1))
+    .find(x => x.date >= base && x.date - base <= 14 * 86400000);
+  if (!h) return null;
+  const list = occs.filter(o => { const m = holyMass(o); if (m && m.h.key === h.key) { o.vigilTag = m.vigil ? 'Vigil' : ''; return true; } return false; });
+  if (list.length && list.every(o => isDone(o, now))) return null;
+  const diff = Math.round((h.date - base) / 86400000);
+  const far = diff > 7;   // more than a week out: a slimmer card
+  const card = el('article', 'tile next-card oblig holy' + (diff <= 2 ? ' near' : '') + (far ? ' far' : ''));
+  const head = el('div', 'tile-head mono'); head.innerHTML = ICON_STAR; head.append(document.createTextNode('Holy Day of Obligation'));
+  card.append(head, el('div', 'feast', h.name));
+  card.append(el('div', 'when', (diff === 0 ? 'Today, ' : diff === 1 ? 'Tomorrow, ' : '') + h.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })));
+  if (list.length) {
+    const { box, nextOne } = massTimes(list, now, true);
+    const until = untilText(nextOne.start, now);
+    if (until) card.append(el('div', 'until', until));
+    card.append(box);
+  } else {
+    card.append(el('div', 'hint', 'Mass times for this day aren’t on your schedule yet.' + (far ? '' : ' A Mass the evening before also counts.')));
+  }
+  return card;
 }
 function weekTime(d) {
   const t = el('span', 'wk-t');
@@ -645,17 +700,22 @@ function renderWeek(occs, now) {
   const base = startOfDay(now);
   for (let i = 0; i < 7; i++) {
     const day = addDays(base, i), key = dayKey(day), dow = day.getDay();
-    const cell = el('div', 'wk-day' + (i === 0 ? ' today' : '') + (dow === 0 ? ' sunday' : ''));
+    const holy = holyDayOn(key);
+    const cell = el('div', 'wk-day' + (i === 0 ? ' today' : '') + (dow === 0 ? ' sunday' : '') + (holy ? ' holy' : ''));
     cell.setAttribute('role', 'listitem');
-    cell.setAttribute('aria-label', (i === 0 ? 'Today, ' : '') + day.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }));
+    cell.setAttribute('aria-label', (i === 0 ? 'Today, ' : '') + day.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + (holy ? ', ' + holy.name + ', a holy day of obligation' : ''));
     const head = el('div', 'wk-head');
     head.append(el('span', 'wk-dow mono', i === 0 ? 'Today' : DAY_SHORT[dow]), el('span', 'wk-num', String(day.getDate())));
     cell.append(head);
+    if (holy) cell.append(el('div', 'wk-holy', holy.name + ' · Holy Day'));
     occs.filter(o => o.day === key).forEach(o => {
-      const sun = isSundayMass(o), daily = o.r.kind === 'mass' && !sun;
+      const hm = holyMass(o);
+      const sun = !!hm || isSundayMass(o), daily = o.r.kind === 'mass' && !sun;
       const ev = el('div', 'wk-ev ' + (sun ? 'sun-mass' : daily ? 'daily' : 'kind-' + o.r.kind));
-      if (o.start < now && now - o.start >= ongoingMs(o.r)) ev.classList.add('past');
-      const label = sun ? (dow === 6 ? 'Vigil Mass' : 'Sunday Mass') : daily ? 'Daily Mass' : o.r.title;
+      if (isDone(o, now)) ev.classList.add('past');
+      const generic = GENERIC_MASS.test(o.r.title.trim());
+      const label = hm ? (generic ? (hm.vigil ? 'Vigil Mass' : 'Holy Day Mass') : o.r.title)
+        : sun ? (generic ? (dow === 6 ? 'Vigil Mass' : 'Sunday Mass') : o.r.title) : daily ? 'Daily Mass' : o.r.title;
       ev.title = label + ' at ' + fmtTime(o.start) + (o.r.place ? ', ' + o.r.place : '');
       ev.append(weekTime(o.start), el('span', 'wk-what', label));
       cell.append(ev);
@@ -664,78 +724,42 @@ function renderWeek(occs, now) {
   }
 }
 
-function setLists(todayText, weekText) {
-  document.getElementById('todayList').replaceChildren(el('li', 'empty', todayText));
-  document.getElementById('weekList').replaceChildren(weekText ? el('div', 'empty', weekText) : '');
-}
-
 function render() {
   const now = new Date();
   if (status === 'signed-out') return showGate('Welcome to TrueCatholic AI', 'Sign in on TrueCatholic AI, then come back to this page.', 'Sign in');
   if (status === 'off') return showGate('This page isn’t set up for your account', 'You can still use TrueCatholic AI as usual.', 'Open TrueCatholic AI');
   document.getElementById('gate').hidden = true;
   document.getElementById('dash').hidden = false;
-  renderClock(now);
-  const nextCol = document.getElementById('nextCol');
+  renderHeader(now);
+  const obligCol = document.getElementById('obligCol'), confCol = document.getElementById('confCol');
+  confCol.replaceChildren();
   if (status === 'unavailable' || status === 'error' || !reminders) {
-    renderOrders(now, []);
-    nextCol.replaceChildren();
     renderWeek(null, now);
-    setLists(status === 'unavailable' ? 'Your schedule isn’t available yet.' : status === 'error' ? 'Couldn’t load your schedule. It will try again in a few minutes.' : 'Loading your schedule…');
+    const t = el('article', 'tile next-card');
+    t.append(el('div', 'empty', status === 'unavailable' ? 'Your schedule isn’t available yet.' : status === 'error' ? 'Couldn’t load your schedule. It will try again in a few minutes.' : 'Loading your schedule…'));
+    obligCol.replaceChildren(t);
     return;
   }
+  if (status === 'ready') showEmblems();
 
-  const occs = occurrences(reminders, now, 7);
+  const occs = occurrences(reminders, now, 15);
   const upcoming = occs.filter(o => o.start > now);
-  const todayKey = dayKey(now);
-  const today = occs.filter(o => o.day === todayKey);
-  renderOrders(now, today);
   renderWeek(occs, now);
 
-  nextCol.replaceChildren();
-  const m = upcoming.find(o => o.r.kind === 'mass');
-  const c = upcoming.find(o => o.r.kind === 'confession');
+  obligCol.replaceChildren();
+  const holyCard = holyDayCard(occs, now);
+  if (holyCard) obligCol.append(holyCard);
+  obligCol.append(sundayCard(occs, now));
+
+  const c = occs.find(o => o.r.kind === 'confession' && !isDone(o, now));
   const other = upcoming.find(o => o.r.kind !== 'mass' && o.r.kind !== 'confession' && o.r.kind !== 'prayer' && o.start - now < 24 * 60 * MIN);
-  if (m) nextCol.append(nextCard('Next Mass', m, now, ICON_MASS));
-  if (c) nextCol.append(nextCard('Next Confession', c, now, ICON_CONF));
-  if (other) nextCol.append(nextCard('Next: ' + KIND_LABEL[other.r.kind], other, now, ICON_CAL));
-  if (!m && !c && !other) {
+  if (c) confCol.append(nextCard('Next Confession', c, now, ICON_CONF));
+  if (other) confCol.append(nextCard('Next: ' + KIND_LABEL[other.r.kind], other, now, ICON_CAL));
+  if (!c && !other) {
     const t = el('article', 'tile next-card');
-    t.append(el('div', 'empty', reminders.length ? 'Nothing coming up this week.' : 'Add Mass and Confession times with “Edit schedule” at the top.'));
-    nextCol.append(t);
+    t.append(el('div', 'empty', 'No Confession on your schedule. Add the times with “Edit schedule” at the top.'));
+    confCol.append(t);
   }
-
-  const tl = document.getElementById('todayList');
-  tl.replaceChildren();
-  if (!today.length) tl.append(el('li', 'empty', 'Nothing on the schedule today.'));
-  today.forEach(o => {
-    const li = el('li', 'item');
-    const isNow = o.start <= now && now - o.start < ongoingMs(o.r);
-    if (isNow) li.classList.add('now'); else if (o.start < now) li.classList.add('past');
-    li.append(el('span', 't', fmtTime(o.start)));
-    const what = el('span', 'what', o.r.title); const pl = placeLine(o.r); if (pl) what.append(el('small', '', pl));
-    li.append(what, el('span', 'badge mono', isNow ? 'Now' : (o.start > now && o.start - now <= 60 * MIN ? 'Soon' : '')));
-    tl.append(li);
-  });
-
-  const wl = document.getElementById('weekList');
-  wl.replaceChildren();
-  const later = occs.filter(o => o.day > todayKey);
-  if (!later.length) wl.append(el('div', 'empty', 'Nothing else this week.'));
-  let lastDay = null, ul = null;
-  later.forEach(o => {
-    if (o.day !== lastDay) {
-      lastDay = o.day;
-      const diff = Math.round((startOfDay(o.start) - startOfDay(now)) / 86400000);
-      wl.append(el('div', 'day-head', diff === 1 ? 'Tomorrow, ' + DAY_NAMES[o.start.getDay()] : o.start.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })));
-      ul = el('ul', 'items'); wl.append(ul);
-    }
-    const li = el('li', 'item');
-    li.append(el('span', 't', fmtTime(o.start)));
-    const what = el('span', 'what', o.r.title); const pl = placeLine(o.r); if (pl) what.append(el('small', '', pl));
-    li.append(what, el('span', 'badge'));
-    ul.append(li);
-  });
 
   checkAlerts(occs, now);
 }
@@ -926,22 +950,95 @@ document.getElementById('composer').addEventListener('submit', e => { e.preventD
 document.getElementById('newChatBtn').addEventListener('click', () => { if (!sending) resetChat(); });
 document.getElementById('openAppBtn').addEventListener('click', () => window.open('/app', '_blank', 'noopener'));
 
-// Voice: click to talk, click again (or pause) to stop; the words land in the box to check and send.
+// Voice, as in the full app: hold the mic, speak, let go to send. Slide off
+// the button to cancel. The browser's own speech-to-text does the listening;
+// on release it keeps listening a moment so the last word isn't clipped.
+function joinSpeechResults(results) {
+  // Continuous mode on Android Chrome can repeat earlier results inside later ones.
+  let text = '';
+  for (let i = 0; i < results.length; i++) {
+    const piece = results[i][0].transcript.trim();
+    if (!piece) continue;
+    if (piece.toLowerCase().indexOf(text.toLowerCase()) === 0) text = piece; else text = text + ' ' + piece;
+  }
+  return text.trim();
+}
+function speechErrorText(err) {
+  if (err === 'not-allowed' || err === 'service-not-allowed') return 'Microphone access is turned off. Allow it in the browser settings to talk to TrueCatholic.';
+  if (err === 'audio-capture') return 'No microphone was found on this computer.';
+  if (err === 'network') return 'Talking needs an internet connection. Check the connection and try again.';
+  return 'The microphone stopped unexpectedly. Hold the button and try again.';
+}
+function passingNote(text) { const n = chatNote(text); setTimeout(() => n.remove(), 6000); }
 (function () {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = document.getElementById('micBtn');
-  if (!SR) { mic.hidden = true; return; }
-  let rec = null, base = '';
-  mic.addEventListener('click', () => {
-    if (rec) { rec.stop(); return; }
-    rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false;
-    base = input.value ? input.value.replace(/\s*$/, ' ') : '';
-    rec.onresult = ev => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; input.value = base + t; autosize(); };
-    rec.onend = () => { rec = null; mic.classList.remove('on'); input.focus(); };
-    rec.onerror = () => {};
-    mic.classList.add('on');
-    try { rec.start(); } catch (e) { rec = null; mic.classList.remove('on'); }
+  if (!SR || !window.isSecureContext) { mic.hidden = true; return; }
+  const placeholder = input.placeholder;
+  let hold = null;
+  function ui() {
+    mic.classList.toggle('on', !!hold);
+    mic.classList.toggle('cancel', !!(hold && hold.cancel));
+    input.placeholder = !hold ? placeholder : hold.cancel ? 'Let go to cancel' : hold.finishing ? 'Sending…' : 'Listening… let go to send';
+  }
+  function start(x, y) {
+    if (hold) return false;
+    if (sending) { passingNote('One moment. The answer is on its way.'); return false; }
+    const h = { t0: Date.now(), x, y, cancel: false, finishing: false, text: '', base: input.value.trim() };
+    const rec = new SR();
+    rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+    let settle; h.ended = new Promise(r => { settle = r; });
+    rec.onresult = e => { h.text = joinSpeechResults(e.results); if (hold === h && !h.cancel) { input.value = (h.base ? h.base + ' ' : '') + h.text; autosize(); } };
+    rec.onerror = e => { if (e.error !== 'aborted' && e.error !== 'no-speech' && hold === h) abort(speechErrorText(e.error)); };
+    rec.onend = () => settle(h.text);
+    h.rec = rec;
+    try { rec.start(); } catch (e) { passingNote('The microphone couldn’t start. Hold the button and try again.'); return false; }
+    hold = h; ui();
+    return true;
+  }
+  function move(x, y) {
+    if (!hold || hold.finishing || hold.keyboard) return;
+    const c = Math.hypot(x - hold.x, y - hold.y) > 80;
+    if (c !== hold.cancel) { hold.cancel = c; ui(); }
+  }
+  function abort(msg) {
+    if (!hold) return;
+    const h = hold; hold = null;
+    try { h.rec.abort(); } catch (e) {}
+    input.value = h.base; autosize(); ui();
+    if (msg) passingNote(msg);
+  }
+  function end() {
+    if (!hold || hold.finishing) return;
+    if (hold.cancel) { abort('Cancelled. Nothing was sent.'); return; }
+    if (Date.now() - hold.t0 < 350) { abort('Hold the button down while you speak, then let go to send.'); return; }
+    const h = hold; h.finishing = true; ui();
+    setTimeout(() => {
+      try { h.rec.stop(); } catch (e) {}
+      Promise.race([h.ended, new Promise(r => setTimeout(() => r(h.text), 3000))]).then(said => {
+        if (hold !== h) return;
+        hold = null; ui();
+        const t = String(said || h.text || '').trim();
+        if (!t) { input.value = h.base; autosize(); passingNote('I didn’t catch that. Hold the button while you speak.'); return; }
+        sendChat((h.base ? h.base + ' ' : '') + t.charAt(0).toUpperCase() + t.slice(1));
+      });
+    }, 400);
+  }
+  mic.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    if (start(e.clientX, e.clientY)) { try { mic.setPointerCapture(e.pointerId); } catch (x) {} }
   });
+  mic.addEventListener('pointermove', e => move(e.clientX, e.clientY));
+  mic.addEventListener('pointerup', end);
+  mic.addEventListener('pointercancel', () => abort(null));
+  mic.addEventListener('contextmenu', e => e.preventDefault());
+  mic.addEventListener('keydown', e => {
+    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); if (!hold && start(0, 0)) hold.keyboard = true; }
+    else if (e.key === 'Escape' && hold) { e.stopPropagation(); hold.cancel = true; end(); }
+  });
+  mic.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && hold) { e.preventDefault(); end(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) abort(null); });
 })();
 
 // =============== EDITOR ===============
@@ -1104,7 +1201,7 @@ function maybeNewDay() {
 let lastMinute = -1;
 setInterval(() => {
   const now = new Date();
-  if (status === 'ready' || status === 'loading' || status === 'unavailable' || status === 'error') renderClock(now);
+  if (status === 'ready' || status === 'loading' || status === 'unavailable' || status === 'error') renderHeader(now);
   if (now.getMinutes() !== lastMinute || alertShowing) { lastMinute = now.getMinutes(); render(); }
 }, 1000);
 setInterval(checkSession, 10000);
