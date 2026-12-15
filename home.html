@@ -65,6 +65,9 @@
   .verse { font-family: 'Playfair Display', serif; font-size: clamp(20px, 1.45vw, 30px); line-height: 1.35; max-width: 42em; margin: 0 auto; }
   .verse-ref { font-size: 0.66em; color: var(--text-dim); margin-top: 0.5em; }
   .semper { display: block; color: var(--text-mid); margin-top: 0.4em; }
+  /* What Confirmation is, in the Church's words, under the soldier line. */
+  .confirm { font-size: 0.8em; color: var(--text-dim); line-height: 1.4; max-width: 60em; margin: 0.3em auto 0; }
+  .confirm .verse-ref { display: inline; margin-left: 0.6em; font-size: 0.82em; white-space: nowrap; }
 
   /* The panel reads like the parish website: a heading, then one line per day
      ("Saturday: 5:00 PM (Vigil)"). A holy day spans the top; Sunday Mass and
@@ -204,7 +207,7 @@
     .dash { gap: 10px; padding: 4px 10px 10px; } .cards { gap: 10px; }
     #greeting { font-size: 32px; } .tb-links { font-size: 0.62em; gap: 1em; } .chat-head { padding: 0.8em 0.8em 0.65em; gap: 0.4em; }
     .tile:not(.chat):not(.plan) { padding: 0.8em 1.05em; }
-    .verse { font-size: 19px; } .verse-ref { margin-top: 0.35em; } .semper { margin-top: 0.25em; }
+    .verse { font-size: 19px; } .verse-ref { margin-top: 0.35em; } .semper { margin-top: 0.25em; } .confirm { margin-top: 0.15em; }
     .plan { padding: 1em 1.6em; gap: 0.9em 2.2em; } .sec.holy { padding-bottom: 0.8em; }
     .sec h3 { font-size: 1.25em; } .sec-sub { margin-top: 0.3em; } .lines { font-size: 1em; line-height: 1.55; margin-top: 0.25em; } .sec .until { font-size: 1em; margin-top: 0.1em; }
     #dateNum { font-size: 64px; } #dateMonth { font-size: 28px; } #dateDow { font-size: 21px; }
@@ -247,6 +250,7 @@
     <div class="verse" id="verse">“Put you on the armor of God, that you may be able to stand against the deceits of the devil.”</div>
     <div class="verse-ref mono" id="verseRef">Ephesians 6:11</div>
     <small class="semper" id="semper">Your Confirmation made you a soldier of Jesus Christ. Semper fidelis.</small>
+    <p class="confirm" id="confirm">Confirmation gives you “a special strength of the Holy Spirit to spread and defend the faith … to confess the name of Christ boldly, and never to be ashamed of the Cross.”<span class="verse-ref mono">Catechism 1303</span></p>
   </section>
 
   <div class="cards">
