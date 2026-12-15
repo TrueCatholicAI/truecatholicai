@@ -14,12 +14,14 @@
   :root {
     --accent: #8B2F2F; --accent-soft: rgba(139,47,47,0.07); --gold: #A07E2C;
     --bg: #EFEBE3; --tile: #F7F4EE; --tile-2: #EDE9E1;
+    --sun-soft: rgba(160,126,44,0.11); --sun-line: rgba(160,126,44,0.45);
     --text: #2A2520; --text-mid: #4F4A44; --text-dim: #6B6560;
     --line: rgba(139,47,47,0.13); --shadow: 0 1px 2px rgba(42,37,32,0.06), 0 6px 18px rgba(42,37,32,0.05);
   }
   html.dark {
     --accent: #C4A24E; --accent-soft: rgba(196,162,78,0.08); --gold: #C4A24E;
     --bg: #08080C; --tile: #121218; --tile-2: #1A1A22;
+    --sun-soft: rgba(196,162,78,0.10); --sun-line: rgba(196,162,78,0.45);
     --text: #E4E0D8; --text-mid: #BDB8AF; --text-dim: #8A857E;
     --line: rgba(196,162,78,0.15); --shadow: none;
   }
@@ -34,8 +36,8 @@
   .dash {
     display: grid; height: 100vh; gap: 14px; padding: 14px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.22fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas: "top top top" "a b chat";
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "top top top" "a b chat" "week week chat";
   }
   .col { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; }
   .col-a { grid-area: a; } .col-b { grid-area: b; }
@@ -93,6 +95,28 @@
   .badge { font-size: 0.6em; color: var(--accent); }
   .day-head { font-weight: 600; color: var(--text-mid); margin: 0.75em 0 0.15em 0.55em; }
   .empty { color: var(--text-mid); line-height: 1.5; padding: 0.3em 0.55em; }
+
+  /* The week: today and the next six days. Sunday Mass (and the Saturday
+     vigil) stands out; daily Masses are kept quiet. */
+  .weekbox { grid-area: week; padding-top: 0.9em; padding-bottom: 0.9em; }
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.45em; font-size: 0.86em; }
+  .wk-day { background: var(--tile-2); border: 1px solid var(--line); border-radius: 12px; padding: 0.45em 0.6em 0.55em; min-height: 6.4em; display: flex; flex-direction: column; gap: 0.4em; min-width: 0; }
+  .wk-day.sunday { background: var(--sun-soft); border-color: var(--sun-line); }
+  .wk-day.today { border: 2px solid var(--accent); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--tile); }
+  .wk-head { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; margin-bottom: 0.1em; }
+  .wk-dow { font-size: 0.78em; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-dim); }
+  .wk-day.sunday .wk-dow { color: var(--gold); font-weight: 600; }
+  .wk-day.today .wk-dow { color: var(--accent); font-weight: 600; }
+  .wk-num { font-weight: 600; font-size: 1.35em; font-variant-numeric: tabular-nums; }
+  .wk-ev { line-height: 1.15; min-width: 0; }
+  .wk-t { display: block; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .wk-t small { font-size: 0.72em; font-weight: 500; margin-left: 0.15em; }
+  .wk-what { display: block; font-size: 0.82em; color: var(--text-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wk-ev.sun-mass { background: var(--gold); color: var(--bg); border-radius: 7px; padding: 0.3em 0.4em; }
+  .wk-ev.sun-mass .wk-what { color: inherit; font-weight: 600; }
+  .wk-ev.daily { opacity: 0.5; font-size: 0.86em; }
+  .wk-ev.daily .wk-t { font-weight: 400; }
+  .wk-ev.past { opacity: 0.35; }
 
   /* Chat */
   .chat { grid-area: chat; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
@@ -179,7 +203,8 @@
 
   @media (max-width: 1000px) {
     body { overflow: auto; }
-    .dash { height: auto; grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "top" "clock" "next" "orders" "sched" "chat"; }
+    .dash { height: auto; grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "top" "clock" "next" "week" "orders" "sched" "chat"; }
+    .week { font-size: 0.7em; gap: 0.3em; } .wk-day { padding: 0.4em 0.3em; }
     .col { display: contents; }
     .chat { height: 85vh; } .sched { max-height: 70vh; }
   }
@@ -233,6 +258,11 @@
     </div>
   </section>
   </div>
+
+  <section class="tile weekbox" aria-label="This week">
+    <div class="tile-head mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></svg>This week</div>
+    <div class="week" id="week" role="list"></div>
+  </section>
 
   <section class="tile chat" aria-label="Ask TrueCatholic">
     <div class="chat-head">
@@ -597,6 +627,43 @@ const ICON_MASS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_CONF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 21V8l7-5 7 5v13M9 21v-6h6v6M12 7v4M10.3 8.7h3.4"/></svg>';
 const ICON_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 
+// Sunday Mass, or the Saturday vigil (a Saturday Mass from 4 PM on).
+function isSundayMass(o) {
+  const d = o.start.getDay();
+  return o.r.kind === 'mass' && (d === 0 || (d === 6 && o.r.at_time >= '16:00'));
+}
+function weekTime(d) {
+  const t = el('span', 'wk-t');
+  const [hm, ap] = fmtTime(d).split(/\s+/);
+  t.append(hm, el('small', '', ap));
+  return t;
+}
+function renderWeek(occs, now) {
+  const wk = document.getElementById('week');
+  wk.replaceChildren();
+  if (!occs) return;
+  const base = startOfDay(now);
+  for (let i = 0; i < 7; i++) {
+    const day = addDays(base, i), key = dayKey(day), dow = day.getDay();
+    const cell = el('div', 'wk-day' + (i === 0 ? ' today' : '') + (dow === 0 ? ' sunday' : ''));
+    cell.setAttribute('role', 'listitem');
+    cell.setAttribute('aria-label', (i === 0 ? 'Today, ' : '') + day.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }));
+    const head = el('div', 'wk-head');
+    head.append(el('span', 'wk-dow mono', i === 0 ? 'Today' : DAY_SHORT[dow]), el('span', 'wk-num', String(day.getDate())));
+    cell.append(head);
+    occs.filter(o => o.day === key).forEach(o => {
+      const sun = isSundayMass(o), daily = o.r.kind === 'mass' && !sun;
+      const ev = el('div', 'wk-ev ' + (sun ? 'sun-mass' : daily ? 'daily' : 'kind-' + o.r.kind));
+      if (o.start < now && now - o.start >= ongoingMs(o.r)) ev.classList.add('past');
+      const label = sun ? (dow === 6 ? 'Vigil Mass' : 'Sunday Mass') : o.r.title;
+      ev.title = label + ' at ' + fmtTime(o.start) + (o.r.place ? ', ' + o.r.place : '');
+      ev.append(weekTime(o.start), el('span', 'wk-what', label));
+      cell.append(ev);
+    });
+    wk.append(cell);
+  }
+}
+
 function setLists(todayText, weekText) {
   document.getElementById('todayList').replaceChildren(el('li', 'empty', todayText));
   document.getElementById('weekList').replaceChildren(weekText ? el('div', 'empty', weekText) : '');
@@ -613,6 +680,7 @@ function render() {
   if (status === 'unavailable' || status === 'error' || !reminders) {
     renderOrders(now, []);
     nextCol.replaceChildren();
+    renderWeek(null, now);
     setLists(status === 'unavailable' ? 'Your schedule isn’t available yet.' : status === 'error' ? 'Couldn’t load your schedule. It will try again in a few minutes.' : 'Loading your schedule…');
     return;
   }
@@ -622,6 +690,7 @@ function render() {
   const todayKey = dayKey(now);
   const today = occs.filter(o => o.day === todayKey);
   renderOrders(now, today);
+  renderWeek(occs, now);
 
   nextCol.replaceChildren();
   const m = upcoming.find(o => o.r.kind === 'mass');
