@@ -51,9 +51,9 @@
   .tile-head { display: flex; align-items: center; gap: 0.55em; font-size: 0.66em; color: var(--accent); margin-bottom: 0.7em; }
   .tile-head svg { width: 1.5em; height: 1.5em; flex: none; }
 
-  /* Date box: the date, big. No clock: he has one elsewhere. */
-  .cards { grid-area: cards; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; min-height: 0; }
-  .stack { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; overflow-y: auto; }
+  /* Date box on the left (the date, big; no clock: he has one elsewhere), and
+     one panel on the right with what he mustn't miss. */
+  .cards { grid-area: cards; display: grid; grid-template-columns: minmax(200px, 0.7fr) minmax(0, 2fr); gap: 14px; min-height: 0; }
   .datebox { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
   #dateDow { font-size: clamp(22px, 1.75vw, 38px); font-weight: 600; line-height: 1.1; }
   #dateMonth { font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(28px, 2.4vw, 50px); line-height: 1.1; margin-top: 0.12em; }
@@ -62,31 +62,37 @@
 
   /* The verse under the greeting, on the background: the same every day. */
   .orders { grid-area: orders; text-align: center; padding: 0 1em 0.3em; }
-  .verse { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(20px, 1.45vw, 30px); line-height: 1.35; max-width: 42em; margin: 0 auto; }
+  .verse { font-family: 'Playfair Display', serif; font-size: clamp(20px, 1.45vw, 30px); line-height: 1.35; max-width: 42em; margin: 0 auto; }
   .verse-ref { font-size: 0.66em; color: var(--text-dim); margin-top: 0.5em; }
   .semper { display: block; color: var(--text-mid); margin-top: 0.4em; }
 
-  /* Obligations (Sunday Mass, holy days), Confession, an appointment */
-  .next-card { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; min-height: 6.4em; padding-top: 0.7em; padding-bottom: 0.7em; }
-  .oblig { background: linear-gradient(var(--sun-soft), var(--sun-soft)), var(--tile); border-color: var(--sun-line); }
-  .oblig .tile-head { color: var(--gold); font-weight: 600; }
-  .oblig .feast { font-family: 'Playfair Display', serif; font-size: 1.5em; line-height: 1.15; }
-  .oblig.holy .when { font-size: 1.2em; }
-  .oblig.far { flex-grow: 0; } .oblig.far .feast { font-size: 1.3em; } .oblig.far .when { font-size: 1.05em; }
-  .oblig.holy { border: 2px solid var(--gold); }
-  .oblig.holy.near { background: linear-gradient(rgba(160,126,44,0.2), rgba(160,126,44,0.2)), var(--tile); }
-  .masses { display: flex; flex-wrap: wrap; gap: 0.35em 0.45em; margin-top: 0.55em; }
-  .mtime { border: 1px solid var(--sun-line); border-radius: 8px; padding: 0.15em 0.55em; font-variant-numeric: tabular-nums; color: var(--text-mid); }
+  /* The panel: a holy day of obligation, Sunday Mass, the next Confession, and
+     an appointment in the next day, one row each. */
+  .plan { padding: 0; display: flex; flex-direction: column; overflow-y: auto; }
+  .ob { flex: 1 0 auto; display: flex; align-items: center; gap: 0.5em 1.6em; padding: 0.85em 1.5em; }
+  .ob + .ob { border-top: 1px solid var(--line); }
+  .ob-text { flex: 1 0 auto; max-width: 100%; }   /* the words keep their room; the Mass times wrap */
+  .ob-side { flex: 0 1 auto; min-width: 0; }
+  .ob .tile-head { margin-bottom: 0.4em; }
+  .ob.holy .tile-head, .ob.sunday .tile-head { color: var(--gold); font-weight: 600; }
+  .ob.holy { background: var(--sun-soft); box-shadow: inset 6px 0 0 var(--gold); }
+  .ob.holy.near { background: rgba(160,126,44,0.2); }
+  .ob.holy.far { flex-grow: 0; }
+  .ob.soon { background: var(--accent-soft); box-shadow: inset 6px 0 0 var(--accent); }
+  .ob .feast { font-family: 'Playfair Display', serif; font-size: 1.5em; line-height: 1.15; }
+  .ob.holy.far .feast { font-size: 1.3em; }
+  .ob .when { font-size: 1.4em; font-weight: 600; line-height: 1.2; }
+  .ob.holy .when { font-size: 1.15em; font-weight: 500; margin-top: 0.1em; }
+  .ob .until { font-size: 1.1em; color: var(--accent); font-weight: 500; margin-top: 0.2em; }
+  .ob .sub { color: var(--text-mid); margin-top: 0.3em; }
+  .ob .hint { color: var(--text-mid); line-height: 1.35; max-width: 22em; }
+  .masses { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.4em 0.45em; }
+  .mtime { border: 1px solid var(--sun-line); border-radius: 8px; padding: 0.2em 0.6em; font-variant-numeric: tabular-nums; color: var(--text-mid); white-space: nowrap; }
   .mtime small { font-size: 0.78em; color: var(--text-dim); margin-left: 0.3em; }
   .mtime.next { background: var(--gold); border-color: var(--gold); color: var(--bg); font-weight: 600; }
   .mtime.next small { color: inherit; }
   .mtime.done { opacity: 0.45; text-decoration: line-through; }
-  .oblig .hint { margin-top: 0.4em; color: var(--text-mid); line-height: 1.35; }
-  .next-card.soon { border: 2px solid var(--accent); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--tile); }
-  .next-card .when { font-size: 1.45em; font-weight: 600; line-height: 1.2; }
-  .next-card .until { font-size: 1.12em; color: var(--accent); font-weight: 500; margin-top: 0.2em; }
-  .next-card .sub { color: var(--text-mid); margin-top: 0.3em; }
-  .next-card .tile-head { margin-bottom: 0.45em; }
+  .plan > .empty { margin: auto; padding: 1em 1.5em; }
 
   .empty { color: var(--text-mid); line-height: 1.5; padding: 0.3em 0.55em; }
 
@@ -175,9 +181,6 @@
   .sheet header { display: flex; align-items: center; justify-content: space-between; padding: 1em 1.3em; border-bottom: 1px solid var(--line); }
   .sheet header h3 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 1.4em; }
   .sheet .body { overflow-y: auto; padding: 1em 1.3em 1.3em; }
-  .prayer-text { font-size: clamp(22px, 1.7vw, 32px); line-height: 1.55; font-family: 'Source Serif 4', serif; }
-  .armor { margin-top: 1.2em; padding-top: 1em; border-top: 1px solid var(--line); line-height: 1.55; color: var(--text-mid); }
-  .armor h4 { font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 0.66em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5em; }
   .btn { border: 1px solid var(--line); background: var(--tile-2); border-radius: 10px; padding: 0.45em 1em; }
   .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
   .btn.primary:disabled { opacity: 0.45; cursor: default; }
@@ -203,12 +206,12 @@
 
   /* Short screens (a laptop): tighter, so the obligations stay in view. */
   @media (max-height: 860px) and (min-width: 1001px) {
-    .dash { gap: 10px; padding: 4px 10px 10px; } .cards, .stack { gap: 10px; }
+    .dash { gap: 10px; padding: 4px 10px 10px; } .cards { gap: 10px; }
     #greeting { font-size: 32px; } .tb-links { font-size: 0.62em; gap: 1em; } .chat-head { padding: 0.8em 0.8em 0.65em; gap: 0.4em; }
-    .tile:not(.chat) { padding: 0.8em 1.05em; }
+    .tile:not(.chat):not(.plan) { padding: 0.8em 1.05em; }
     .verse { font-size: 19px; } .verse-ref { margin-top: 0.35em; } .semper { margin-top: 0.25em; }
-    .next-card { min-height: 0; padding-top: 0.55em; padding-bottom: 0.55em; }
-    .next-card .when { font-size: 1.25em; } .oblig .feast { font-size: 1.3em; } .oblig .hint { margin-top: 0.3em; font-size: 0.92em; } .masses { margin-top: 0.4em; }
+    .ob { padding: 0.55em 1.2em; } .ob .tile-head { margin-bottom: 0.3em; }
+    .ob .when { font-size: 1.22em; } .ob .feast, .ob.holy.far .feast { font-size: 1.22em; } .ob.holy .when { font-size: 1.02em; } .ob .until { font-size: 1em; } .ob .hint { font-size: 0.92em; }
     #dateNum { font-size: 64px; } #dateMonth { font-size: 28px; } #dateDow { font-size: 21px; }
     .week { font-size: 0.78em; } .wk-day { min-height: 0; padding: 0.35em 0.45em 0.45em; } .weekbox { padding-top: 0.6em; padding-bottom: 0.7em; }
   }
@@ -218,7 +221,7 @@
     .topbar { grid-template-columns: 1fr; justify-items: center; }
     #greeting { grid-column: 1; grid-row: 1; white-space: normal; text-align: center; }
     .tb-links.left, .tb-links.right { grid-column: 1; justify-self: center; }
-    .cards { grid-template-columns: 1fr; } .stack { overflow: visible; }
+    .cards { grid-template-columns: 1fr; } .plan { overflow: visible; } .ob { flex-wrap: wrap; } .ob-text { flex-shrink: 1; } .masses { justify-content: flex-start; }
     .week { font-size: 0.7em; gap: 0.3em; } .wk-day { padding: 0.4em 0.3em; }
     .chat { height: 85vh; }
   }
@@ -235,8 +238,7 @@
 
 <main class="dash" id="dash" hidden>
   <header class="topbar">
-    <nav class="tb-links left mono" aria-label="Prayer and readings">
-      <button id="michaelBtn" type="button">Saint Michael prayer</button>
+    <nav class="tb-links left mono" aria-label="Readings">
       <a id="readingsLink" href="https://bible.usccb.org/bible/readings" target="_blank" rel="noopener">Today's readings</a>
     </nav>
     <h1 id="greeting"></h1>
@@ -247,7 +249,7 @@
   </header>
 
   <section class="orders" aria-label="Verse">
-    <div class="verse" id="verse">“Put you on the armour of God, that you may be able to stand against the deceits of the devil.”</div>
+    <div class="verse" id="verse">“Put you on the armor of God, that you may be able to stand against the deceits of the devil.”</div>
     <div class="verse-ref mono" id="verseRef">Ephesians 6:11</div>
     <small class="semper" id="semper">Your Confirmation made you a soldier of Jesus Christ. Semper fidelis.</small>
   </section>
@@ -259,8 +261,7 @@
       <div id="dateNum"></div>
       <div id="dateYear"></div>
     </section>
-    <section class="stack" id="obligCol" aria-label="Mass obligations"></section>
-    <section class="stack" id="confCol" aria-label="Confession and appointments"></section>
+    <section class="tile plan" id="planPanel" aria-label="Mass obligations and Confession"></section>
   </div>
 
   <section class="tile weekbox" aria-label="This week">
@@ -299,19 +300,6 @@
   <div class="sheet">
     <header><h3 id="editorTitle">Schedule</h3><button class="btn link" id="editorClose" type="button">Close</button></header>
     <div class="body" id="editorBody"></div>
-  </div>
-</div>
-
-<div class="modal" id="prayer" hidden role="dialog" aria-modal="true" aria-labelledby="prayerTitle">
-  <div class="sheet">
-    <header><h3 id="prayerTitle">Prayer to Saint Michael</h3><button class="btn link" id="prayerClose" type="button">Close</button></header>
-    <div class="body">
-      <p class="prayer-text">Saint Michael the Archangel, defend us in battle. Be our protection against the wickedness and snares of the devil. May God rebuke him, we humbly pray; and do thou, O Prince of the heavenly host, by the power of God, thrust into hell Satan and all the evil spirits who prowl about the world seeking the ruin of souls. Amen.</p>
-      <div class="armor">
-        <h4>The armour of God · Ephesians 6:13–17</h4>
-        Therefore take unto you the armour of God, that you may be able to resist in the evil day, and to stand in all things perfect. Stand therefore, having your loins girt about with truth, and having on the breastplate of justice, and your feet shod with the preparation of the gospel of peace: in all things taking the shield of faith, wherewith you may be able to extinguish all the fiery darts of the most wicked one. And take unto you the helmet of salvation, and the sword of the Spirit (which is the word of God).
-      </div>
-    </div>
   </div>
 </div>
 
@@ -541,17 +529,23 @@ function renderHeader(now) {
   if (link.href !== href) link.href = href;
 }
 
-function nextCard(label, o, now, icon) {
-  const card = el('article', 'tile next-card');
-  if (o.start - now <= 60 * MIN) card.classList.add('soon');
+// One row of the panel: a label, the main text, and (for Masses) the times on the right.
+function obRow(cls, icon, label) {
+  const row = el('article', 'ob ' + cls), text = el('div', 'ob-text');
   const head = el('div', 'tile-head mono'); head.innerHTML = icon; head.append(document.createTextNode(label));
-  card.append(head);
-  if (o.r.title !== KIND_LABEL[o.r.kind]) card.append(el('div', 'sub', o.r.title));
-  card.append(el('div', 'when', whenText(o.start, now)));
-  const until = untilText(o.start, now); if (until) card.append(el('div', 'until', until));
-  const pl = placeLine(o.r); if (pl) card.append(el('div', 'sub', pl));
-  return card;
+  text.append(head); row.append(text);
+  return { row, text };
 }
+function nextRow(cls, label, o, now, icon) {
+  const { row, text } = obRow(cls, icon, label);
+  if (o.start - now <= 60 * MIN) row.classList.add('soon');
+  if (o.r.title !== KIND_LABEL[o.r.kind]) text.append(el('div', 'sub', o.r.title));
+  text.append(el('div', 'when', whenText(o.start, now)));
+  const until = untilText(o.start, now); if (until) text.append(el('div', 'until', until));
+  const pl = placeLine(o.r); if (pl) text.append(el('div', 'sub', pl));
+  return row;
+}
+function side(child) { const d = el('div', 'ob-side'); d.append(child); return d; }
 const ICON_MASS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10c0 5-2.2 8-5 8s-5-3-5-8zM12 11v7M8 21h8M9.5 18h5"/></svg>';
 const ICON_CONF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 21V8l7-5 7 5v13M9 21v-6h6v6M12 7v4M10.3 8.7h3.4"/></svg>';
 const ICON_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg>';
@@ -606,7 +600,7 @@ function massTimes(list, now, showDay) {
 
 // The weekend that keeps this Sunday: the Saturday vigil and the Sunday Masses,
 // until the last of them is over.
-function sundayCard(occs, now) {
+function sundayRow(occs, now) {
   const base = startOfDay(now);
   for (let k = 0; k < 14; k++) {
     const sun = addDays(base, k);
@@ -615,25 +609,24 @@ function sundayCard(occs, now) {
     const list = occs.filter(o => isSundayMass(o) && (o.day === key || o.day === sat));
     if (!list.length || list.every(o => isDone(o, now))) continue;
     list.forEach(o => { if (o.day === sat) o.vigilTag = 'Vigil'; });
-    const card = el('article', 'tile next-card oblig');
-    const head = el('div', 'tile-head mono'); head.innerHTML = ICON_MASS; head.append(document.createTextNode('Sunday Mass' + (list[0].r.place ? ' · ' + list[0].r.place : '')));
+    const { row, text } = obRow('sunday', ICON_MASS, 'Sunday Mass' + (list[0].r.place ? ' · ' + list[0].r.place : ''));
     const diff = Math.round((sun - base) / 86400000);
     const md = sun.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-    card.append(head, el('div', 'when', diff === 0 ? 'Today, ' + md : diff === 1 ? 'Tomorrow, ' + md : 'Sunday, ' + md));
+    text.append(el('div', 'when', diff === 0 ? 'Today, ' + md : diff === 1 ? 'Tomorrow, ' + md : 'Sunday, ' + md));
     const { box, nextOne } = massTimes(list, now, true);
     const until = untilText(nextOne.start, now);
-    if (until) card.append(el('div', 'until', until.replace(/^Start/, (nextOne.vigilTag ? 'The vigil ' : 'Mass ') + 'start').replace(/^(The vigil|Mass) starting now/, '$1 is starting now')));
-    if (nextOne.start - now <= 60 * MIN) card.classList.add('soon');
-    card.append(box);
-    return card;
+    if (until) text.append(el('div', 'until', until.replace(/^Start/, (nextOne.vigilTag ? 'The vigil ' : 'Mass ') + 'start').replace(/^(The vigil|Mass) starting now/, '$1 is starting now')));
+    if (nextOne.start - now <= 60 * MIN) row.classList.add('soon');
+    row.append(side(box));
+    return row;
   }
-  const t = el('article', 'tile next-card oblig');
-  t.append(el('div', 'empty', 'No Sunday Mass on your schedule. Add the times with “Edit schedule” at the top.'));
-  return t;
+  const { row, text } = obRow('sunday', ICON_MASS, 'Sunday Mass');
+  text.append(el('div', 'sub', 'No Sunday Mass on your schedule. Add the times with “Edit schedule” at the top.'));
+  return row;
 }
 
-// A holy day of obligation in the next two weeks gets its own card, gold.
-function holyDayCard(occs, now) {
+// A holy day of obligation in the next two weeks gets its own row, gold, at the top.
+function holyDayRow(occs, now) {
   const base = startOfDay(now);
   const h = holyDays(now.getFullYear()).concat(holyDays(now.getFullYear() + 1))
     .find(x => x.date >= base && x.date - base <= 14 * 86400000);
@@ -641,20 +634,19 @@ function holyDayCard(occs, now) {
   const list = occs.filter(o => { const m = holyMass(o); if (m && m.h.key === h.key) { o.vigilTag = m.vigil ? 'Vigil' : ''; return true; } return false; });
   if (list.length && list.every(o => isDone(o, now))) return null;
   const diff = Math.round((h.date - base) / 86400000);
-  const far = diff > 7;   // more than a week out: a slimmer card
-  const card = el('article', 'tile next-card oblig holy' + (diff <= 2 ? ' near' : '') + (far ? ' far' : ''));
-  const head = el('div', 'tile-head mono'); head.innerHTML = ICON_STAR; head.append(document.createTextNode('Holy Day of Obligation'));
-  card.append(head, el('div', 'feast', h.name));
-  card.append(el('div', 'when', (diff === 0 ? 'Today, ' : diff === 1 ? 'Tomorrow, ' : '') + h.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })));
+  const far = diff > 7;   // more than a week out: a slimmer row
+  const { row, text } = obRow('holy' + (diff <= 2 ? ' near' : '') + (far ? ' far' : ''), ICON_STAR, 'Holy Day of Obligation');
+  text.append(el('div', 'feast', h.name));
+  text.append(el('div', 'when', (diff === 0 ? 'Today, ' : diff === 1 ? 'Tomorrow, ' : '') + h.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })));
   if (list.length) {
     const { box, nextOne } = massTimes(list, now, true);
     const until = untilText(nextOne.start, now);
-    if (until) card.append(el('div', 'until', until));
-    card.append(box);
+    if (until) text.append(el('div', 'until', until));
+    row.append(side(box));
   } else {
-    card.append(el('div', 'hint', 'Mass times for this day aren’t on your schedule yet.' + (far ? '' : ' A Mass the evening before also counts.')));
+    row.append(side(el('div', 'hint', 'Mass times for this day aren’t on your schedule yet.' + (far ? '' : ' A Mass the evening before also counts.'))));
   }
-  return card;
+  return row;
 }
 function weekTime(d) {
   const t = el('span', 'wk-t');
@@ -700,13 +692,10 @@ function render() {
   document.getElementById('gate').hidden = true;
   document.getElementById('dash').hidden = false;
   renderHeader(now);
-  const obligCol = document.getElementById('obligCol'), confCol = document.getElementById('confCol');
-  confCol.replaceChildren();
+  const panel = document.getElementById('planPanel');
   if (status === 'unavailable' || status === 'error' || !reminders) {
     renderWeek(null, now);
-    const t = el('article', 'tile next-card');
-    t.append(el('div', 'empty', status === 'unavailable' ? 'Your schedule isn’t available yet.' : status === 'error' ? 'Couldn’t load your schedule. It will try again in a few minutes.' : 'Loading your schedule…'));
-    obligCol.replaceChildren(t);
+    panel.replaceChildren(el('div', 'empty', status === 'unavailable' ? 'Your schedule isn’t available yet.' : status === 'error' ? 'Couldn’t load your schedule. It will try again in a few minutes.' : 'Loading your schedule…'));
     return;
   }
 
@@ -714,20 +703,20 @@ function render() {
   const upcoming = occs.filter(o => o.start > now);
   renderWeek(occs, now);
 
-  obligCol.replaceChildren();
-  const holyCard = holyDayCard(occs, now);
-  if (holyCard) obligCol.append(holyCard);
-  obligCol.append(sundayCard(occs, now));
-
+  const rows = [];
+  const holyRow = holyDayRow(occs, now);
+  if (holyRow) rows.push(holyRow);
+  rows.push(sundayRow(occs, now));
   const c = occs.find(o => o.r.kind === 'confession' && !isDone(o, now));
-  const other = upcoming.find(o => o.r.kind !== 'mass' && o.r.kind !== 'confession' && o.r.kind !== 'prayer' && o.start - now < 24 * 60 * MIN);
-  if (c) confCol.append(nextCard('Next Confession', c, now, ICON_CONF));
-  if (other) confCol.append(nextCard('Next: ' + KIND_LABEL[other.r.kind], other, now, ICON_CAL));
-  if (!c && !other) {
-    const t = el('article', 'tile next-card');
-    t.append(el('div', 'empty', 'No Confession on your schedule. Add the times with “Edit schedule” at the top.'));
-    confCol.append(t);
+  if (c) rows.push(nextRow('conf', 'Next Confession', c, now, ICON_CONF));
+  else {
+    const { row, text } = obRow('conf', ICON_CONF, 'Confession');
+    text.append(el('div', 'sub', 'No Confession on your schedule. Add the times with “Edit schedule” at the top.'));
+    rows.push(row);
   }
+  const other = upcoming.find(o => o.r.kind !== 'mass' && o.r.kind !== 'confession' && o.r.kind !== 'prayer' && o.start - now < 24 * 60 * MIN);
+  if (other) rows.push(nextRow('appt', 'Next: ' + KIND_LABEL[other.r.kind], other, now, ICON_CAL));
+  panel.replaceChildren(...rows);
 
   checkAlerts(occs, now);
 }
@@ -790,9 +779,9 @@ function scrollChat() { msgsEl.scrollTop = msgsEl.scrollHeight; }
 function chatWelcome() {
   const w = el('div', 'welcome');
   w.append(el('h4', '', 'How can I help' + (firstName ? ', ' + firstName : '') + '?'));
-  w.append(el('div', '', 'Ask about the faith, pray with me, or tell me about a plan and I’ll offer to put it on your schedule.'));
+  w.append(el('div', '', 'Ask about the faith, or tell me about a plan and I’ll offer to put it on your schedule.'));
   const chips = el('div', 'chips');
-  ['What’s on my schedule this week?', 'Pray with me', 'What are today’s readings about?'].forEach(q => {
+  ['What’s on my schedule this week?', 'What are today’s readings about?'].forEach(q => {
     const b = el('button', 'chip', q); b.type = 'button'; b.addEventListener('click', () => sendChat(q)); chips.append(b);
   });
   w.append(chips);
@@ -1148,11 +1137,7 @@ function renderForm(r, onSaved) {
 }
 
 // =============== PRAYER, FULL SCREEN, KEYS ===============
-const prayer = document.getElementById('prayer');
-document.getElementById('michaelBtn').addEventListener('click', () => { prayer.hidden = false; });
-document.getElementById('prayerClose').addEventListener('click', () => { prayer.hidden = true; });
-prayer.addEventListener('click', e => { if (e.target === prayer) prayer.hidden = true; });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { editor.hidden = true; prayer.hidden = true; } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') editor.hidden = true; });
 document.getElementById('fullBtn').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   else document.documentElement.requestFullscreen().catch(() => {});
@@ -1164,7 +1149,7 @@ document.getElementById('fullBtn').addEventListener('click', () => {
 function chatBusy() { return sending || !!input.value.trim(); }
 function maybeNewDay() {
   const now = new Date();
-  if (dayKey(now) !== loadedDay && now.getHours() >= 3 && !alertShowing && editor.hidden && prayer.hidden && !chatBusy()) location.reload();
+  if (dayKey(now) !== loadedDay && now.getHours() >= 3 && !alertShowing && editor.hidden && !chatBusy()) location.reload();
 }
 let lastMinute = -1;
 setInterval(() => {
