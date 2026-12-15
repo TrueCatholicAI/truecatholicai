@@ -35,17 +35,16 @@
   /* ---------- Layout ---------- */
   .dash {
     display: grid; height: 100vh; gap: 14px; padding: 4px 14px 14px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.22fr);
+    grid-template-columns: minmax(396px, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr) auto;
-    grid-template-areas: "top top top" "orders orders chat" "cards cards chat" "week week chat";
+    grid-template-areas: "chat top top" "chat orders orders" "chat cards cards" "chat week week";
   }
-  /* Top band, on the page background: the Chi-Rho and the greeting. */
-  .topbar { grid-area: top; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1em; }
-  .hero { grid-column: 2; display: flex; align-items: center; gap: clamp(16px, 1.6vw, 34px); }
-  .emblem { --em: clamp(58px, 4.4vw, 92px); width: var(--em); height: var(--em); flex: none; display: block; color: var(--gold); }
-  #greeting { font-family: 'Playfair Display', serif; font-weight: 500; font-size: clamp(30px, 2.5vw, 52px); line-height: 1.1; white-space: nowrap; }
-  .tb-links { grid-column: 3; justify-self: end; align-self: start; display: flex; gap: 1.2em; font-size: 0.7em; color: var(--text-dim); padding-top: 0.3em; }
-  .tb-links a, .tb-links button { color: var(--text-dim); background: none; border: 0; text-decoration: none; padding: 0.3em 0.2em; }
+  /* Top band, on the page background: the greeting, with the page links on either side. */
+  .topbar { grid-area: top; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 1em; padding-top: 0.25em; }
+  #greeting { grid-column: 2; font-family: 'Playfair Display', serif; font-weight: 500; font-size: clamp(30px, 2.5vw, 52px); line-height: 1.1; white-space: nowrap; }
+  .tb-links { display: flex; gap: 1.2em; font-size: 0.7em; color: var(--text-dim); padding-top: 0.3em; white-space: nowrap; }
+  .tb-links.left { grid-column: 1; justify-self: start; } .tb-links.right { grid-column: 3; justify-self: end; }
+  .tb-links a, .tb-links button { color: var(--text-dim); background: none; border: 0; text-decoration: none; padding: 0.3em 0.2em; text-transform: inherit; letter-spacing: inherit; }
   .tb-links a:hover, .tb-links button:hover { color: var(--accent); }
 
   .tile { background: var(--tile); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 1.1em 1.3em; min-width: 0; min-height: 0; }
@@ -61,18 +60,11 @@
   #dateNum { font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(72px, 6.4vw, 136px); line-height: 1; font-variant-numeric: lining-nums; }
   #dateYear { font-size: clamp(16px, 1.1vw, 23px); color: var(--text-dim); margin-top: 0.25em; }
 
-  /* Standing Orders: the same verse and mission every day. */
-  .orders { grid-area: orders; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 1.6em; padding-top: 0.8em; padding-bottom: 0.85em; }
-  .orders .tile-head { grid-column: 1 / -1; }
-  .verse { font-style: italic; font-size: 1.15em; line-height: 1.45; }
-  .verse-ref { font-size: 0.62em; color: var(--text-dim); margin-top: 0.45em; }
-  .mission { padding-left: 1.4em; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
-  .mission .label { font-size: 0.62em; color: var(--accent); }
-  .mission p { margin-top: 0.3em; font-weight: 500; line-height: 1.4; }
-  .orders-foot { margin-top: auto; padding-top: 0.7em; }
-  .semper { display: block; color: var(--text-dim); margin-top: 0.75em; line-height: 1.35; }
-  .btn-michael { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 0.45em 1.1em; font-weight: 600; display: inline-flex; align-items: center; gap: 0.45em; }
-  .btn-michael svg { width: 1.1em; height: 1.1em; }
+  /* The verse under the greeting, on the background: the same every day. */
+  .orders { grid-area: orders; text-align: center; padding: 0 1em 0.3em; }
+  .verse { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(20px, 1.45vw, 30px); line-height: 1.35; max-width: 42em; margin: 0 auto; }
+  .verse-ref { font-size: 0.66em; color: var(--text-dim); margin-top: 0.5em; }
+  .semper { display: block; color: var(--text-mid); margin-top: 0.4em; }
 
   /* Obligations (Sunday Mass, holy days), Confession, an appointment */
   .next-card { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; min-height: 6.4em; padding-top: 0.7em; padding-bottom: 0.7em; }
@@ -127,9 +119,9 @@
   /* Chat */
   .chat { grid-area: chat; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
   .chat-head { display: flex; align-items: center; gap: 0.5em; padding: 0.9em 1.1em 0.7em; border-bottom: 1px solid var(--line); }
-  .chat-head .tile-head { margin: 0; flex: 1; }
+  .chat-head .tile-head { margin: 0; flex: 1; white-space: nowrap; min-width: 0; overflow: hidden; }
   .chat-head .left { font-size: 0.62em; color: var(--text-dim); }
-  .icon-btn { display: inline-flex; align-items: center; gap: 0.4em; border: 1px solid var(--line); background: var(--tile-2); border-radius: 10px; padding: 0.35em 0.75em; font-size: 0.78em; color: var(--text-mid); }
+  .icon-btn { display: inline-flex; white-space: nowrap; align-items: center; gap: 0.4em; border: 1px solid var(--line); background: var(--tile-2); border-radius: 10px; padding: 0.35em 0.75em; font-size: 0.78em; color: var(--text-mid); }
   .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
   .icon-btn svg { width: 1.15em; height: 1.15em; }
   .msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 1em 1.1em; display: flex; flex-direction: column; gap: 0.9em; }
@@ -212,9 +204,9 @@
   /* Short screens (a laptop): tighter, so the obligations stay in view. */
   @media (max-height: 860px) and (min-width: 1001px) {
     .dash { gap: 10px; padding: 4px 10px 10px; } .cards, .stack { gap: 10px; }
-    .emblem { --em: 52px; } #greeting { font-size: 32px; }
+    #greeting { font-size: 32px; } .tb-links { font-size: 0.62em; gap: 1em; } .chat-head { padding: 0.8em 0.8em 0.65em; gap: 0.4em; }
     .tile:not(.chat) { padding: 0.8em 1.05em; }
-    .orders { padding-top: 0.65em; padding-bottom: 0.7em; } .verse { font-size: 1em; } .semper { margin-top: 0.45em; } .orders-foot { padding-top: 0.45em; }
+    .verse { font-size: 19px; } .verse-ref { margin-top: 0.35em; } .semper { margin-top: 0.25em; }
     .next-card { min-height: 0; padding-top: 0.55em; padding-bottom: 0.55em; }
     .next-card .when { font-size: 1.25em; } .oblig .feast { font-size: 1.3em; } .oblig .hint { margin-top: 0.3em; font-size: 0.92em; } .masses { margin-top: 0.4em; }
     #dateNum { font-size: 64px; } #dateMonth { font-size: 28px; } #dateDow { font-size: 21px; }
@@ -224,9 +216,8 @@
     body { overflow: auto; }
     .dash { height: auto; grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "top" "orders" "cards" "week" "chat"; }
     .topbar { grid-template-columns: 1fr; justify-items: center; }
-    .hero { grid-column: 1; } #greeting { white-space: normal; text-align: center; }
-    .tb-links { grid-column: 1; justify-self: center; }
-    .orders { grid-template-columns: 1fr; } .mission { padding-left: 0; border-left: 0; margin-top: 0.9em; padding-top: 0.8em; border-top: 1px solid var(--line); }
+    #greeting { grid-column: 1; grid-row: 1; white-space: normal; text-align: center; }
+    .tb-links.left, .tb-links.right { grid-column: 1; justify-self: center; }
     .cards { grid-template-columns: 1fr; } .stack { overflow: visible; }
     .week { font-size: 0.7em; gap: 0.3em; } .wk-day { padding: 0.4em 0.3em; }
     .chat { height: 85vh; }
@@ -244,40 +235,21 @@
 
 <main class="dash" id="dash" hidden>
   <header class="topbar">
-    <div class="hero">
-      <svg class="emblem" id="emblem" viewBox="0 0 100 100" role="img" aria-labelledby="emblemTitle"><title id="emblemTitle">Chi-Rho, the monogram of Christ. In hoc signo vinces: in this sign you will conquer.</title>
-        <circle cx="50" cy="50" r="46.5" fill="none" stroke="currentColor" stroke-width="2.6"/>
-        <circle cx="50" cy="50" r="41.5" fill="none" stroke="currentColor" stroke-width="1"/>
-        <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M50 82V21h8.5a10.5 10.5 0 0 1 0 21H50"/>
-          <path d="M35.5 47l29 26M64.5 47l-29 26"/>
-        </g>
-        <text x="22" y="64" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="15" font-weight="700" fill="currentColor">Α</text>
-        <text x="78" y="64" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="15" font-weight="700" fill="currentColor">Ω</text>
-      </svg>
-      <h1 id="greeting"></h1>
-    </div>
-    <nav class="tb-links mono" aria-label="Page">
+    <nav class="tb-links left mono" aria-label="Prayer and readings">
+      <button id="michaelBtn" type="button">Saint Michael prayer</button>
       <a id="readingsLink" href="https://bible.usccb.org/bible/readings" target="_blank" rel="noopener">Today's readings</a>
+    </nav>
+    <h1 id="greeting"></h1>
+    <nav class="tb-links right mono" aria-label="Page">
       <button id="editBtn" type="button">Edit schedule</button>
       <button id="fullBtn" type="button">Full screen</button>
     </nav>
   </header>
 
-  <section class="tile orders" aria-label="Standing Orders">
-    <div class="tile-head mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2.5l7.5 3v6c0 4.6-3.2 8.6-7.5 10-4.3-1.4-7.5-5.4-7.5-10v-6l7.5-3z"/><path d="M12 7v9M8.5 10.5h7"/></svg>Standing Orders</div>
-    <div>
-      <div class="verse" id="verse">“Put you on the armour of God, that you may be able to stand against the deceits of the devil.”</div>
-      <div class="verse-ref mono" id="verseRef">Ephesians 6:11</div>
-      <small class="semper">Your Confirmation made you a soldier of Jesus Christ. Semper fidelis.</small>
-    </div>
-    <div class="mission">
-      <div class="label mono">Your mission</div>
-      <p id="mission">Ask Saint Joseph, protector of the Holy Family, to stand guard over your home.</p>
-      <div class="orders-foot">
-        <button class="btn-michael" id="michaelBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v14M8 6h8M12 16l-3 6M12 16l3 6"/></svg>Saint Michael, defend us</button>
-      </div>
-    </div>
+  <section class="orders" aria-label="Verse">
+    <div class="verse" id="verse">“Put you on the armour of God, that you may be able to stand against the deceits of the devil.”</div>
+    <div class="verse-ref mono" id="verseRef">Ephesians 6:11</div>
+    <small class="semper" id="semper">Your Confirmation made you a soldier of Jesus Christ. Semper fidelis.</small>
   </section>
 
   <div class="cards">
@@ -305,7 +277,7 @@
     </div>
     <div class="msgs" id="msgs"></div>
     <form class="composer" id="composer">
-      <textarea id="chatInput" rows="1" placeholder="Ask about the faith, or tell me about a plan…" aria-label="Message"></textarea>
+      <textarea id="chatInput" rows="1" placeholder="Ask, or hold the mic to talk…" aria-label="Message"></textarea>
       <button class="round mic" id="micBtn" type="button" title="Hold to talk" aria-label="Hold to talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
       <button class="round send" id="sendBtn" type="submit" title="Send" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
     </form>
