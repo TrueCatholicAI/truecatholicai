@@ -39,10 +39,10 @@
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     grid-template-areas: "top top top" "orders orders chat" "cards cards chat" "week week chat";
   }
-  /* Top band, on the page background: the greeting between his two emblems. */
+  /* Top band, on the page background: the Chi-Rho and the greeting. */
   .topbar { grid-area: top; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1em; }
   .hero { grid-column: 2; display: flex; align-items: center; gap: clamp(16px, 1.6vw, 34px); }
-  .emblem { height: clamp(58px, 4.4vw, 92px); width: auto; display: block; }
+  .emblem { --em: clamp(58px, 4.4vw, 92px); width: var(--em); height: var(--em); flex: none; display: block; color: var(--gold); }
   #greeting { font-family: 'Playfair Display', serif; font-weight: 500; font-size: clamp(30px, 2.5vw, 52px); line-height: 1.1; white-space: nowrap; }
   .tb-links { grid-column: 3; justify-self: end; align-self: start; display: flex; gap: 1.2em; font-size: 0.7em; color: var(--text-dim); padding-top: 0.3em; }
   .tb-links a, .tb-links button { color: var(--text-dim); background: none; border: 0; text-decoration: none; padding: 0.3em 0.2em; }
@@ -212,7 +212,7 @@
   /* Short screens (a laptop): tighter, so the obligations stay in view. */
   @media (max-height: 860px) and (min-width: 1001px) {
     .dash { gap: 10px; padding: 4px 10px 10px; } .cards, .stack { gap: 10px; }
-    .emblem { height: 52px; } #greeting { font-size: 32px; }
+    .emblem { --em: 52px; } #greeting { font-size: 32px; }
     .tile:not(.chat) { padding: 0.8em 1.05em; }
     .orders { padding-top: 0.65em; padding-bottom: 0.7em; } .verse { font-size: 1em; } .semper { margin-top: 0.45em; } .orders-foot { padding-top: 0.45em; }
     .next-card { min-height: 0; padding-top: 0.55em; padding-bottom: 0.55em; }
@@ -245,9 +245,17 @@
 <main class="dash" id="dash" hidden>
   <header class="topbar">
     <div class="hero">
-      <img class="emblem" id="emblemL" alt="Eagle, Globe and Anchor of the United States Marine Corps" width="100" height="100" hidden>
+      <svg class="emblem" id="emblem" viewBox="0 0 100 100" role="img" aria-labelledby="emblemTitle"><title id="emblemTitle">Chi-Rho, the monogram of Christ. In hoc signo vinces: in this sign you will conquer.</title>
+        <circle cx="50" cy="50" r="46.5" fill="none" stroke="currentColor" stroke-width="2.6"/>
+        <circle cx="50" cy="50" r="41.5" fill="none" stroke="currentColor" stroke-width="1"/>
+        <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M50 82V21h8.5a10.5 10.5 0 0 1 0 21H50"/>
+          <path d="M35.5 47l29 26M64.5 47l-29 26"/>
+        </g>
+        <text x="22" y="64" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="15" font-weight="700" fill="currentColor">Α</text>
+        <text x="78" y="64" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="15" font-weight="700" fill="currentColor">Ω</text>
+      </svg>
       <h1 id="greeting"></h1>
-      <img class="emblem" id="emblemR" alt="Emblem of the Knights of Columbus" width="100" height="100" hidden>
     </div>
     <nav class="tb-links mono" aria-label="Page">
       <a id="readingsLink" href="https://bible.usccb.org/bible/readings" target="_blank" rel="noopener">Today's readings</a>
@@ -260,7 +268,7 @@
     <div class="tile-head mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2.5l7.5 3v6c0 4.6-3.2 8.6-7.5 10-4.3-1.4-7.5-5.4-7.5-10v-6l7.5-3z"/><path d="M12 7v9M8.5 10.5h7"/></svg>Standing Orders</div>
     <div>
       <div class="verse" id="verse">“Put you on the armour of God, that you may be able to stand against the deceits of the devil.”</div>
-      <div class="verse-ref mono" id="verseRef">Ephesians 6:11 · Douay-Rheims</div>
+      <div class="verse-ref mono" id="verseRef">Ephesians 6:11</div>
       <small class="semper">Your Confirmation made you a soldier of Jesus Christ. Semper fidelis.</small>
     </div>
     <div class="mission">
@@ -561,17 +569,6 @@ function renderHeader(now) {
   if (link.href !== href) link.href = href;
 }
 
-let emblemsShown = false;
-function showEmblems() {
-  if (emblemsShown) return;
-  emblemsShown = true;
-  [['emblemL', '/home-assets/usmc-emblem.png'], ['emblemR', '/home-assets/kofc-emblem.png']].forEach(([id, src]) => {
-    const img = document.getElementById(id);
-    img.onload = () => { img.hidden = false; };
-    img.src = src;
-  });
-}
-
 function nextCard(label, o, now, icon) {
   const card = el('article', 'tile next-card');
   if (o.start - now <= 60 * MIN) card.classList.add('soon');
@@ -740,7 +737,6 @@ function render() {
     obligCol.replaceChildren(t);
     return;
   }
-  if (status === 'ready') showEmblems();
 
   const occs = occurrences(reminders, now, 15);
   const upcoming = occs.filter(o => o.start > now);
