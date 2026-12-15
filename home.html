@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F1EB" id="themeColorMeta">
+<title>Home — TrueCatholic AI</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23C4A24E'/%3E%3Crect x='46' y='22' width='8' height='56' rx='2' fill='%230B0B10'/%3E%3Crect x='26' y='38' width='48' height='8' rx='2' fill='%230B0B10'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap');
+
+  :root {
+    --accent: #8B2F2F; --accent-soft: rgba(139,47,47,0.08);
+    --bg: #F4F1EB; --card: #EBE7E0; --card-strong: #E3DED5;
+    --text: #2A2520; --text-mid: #4F4A44; --text-dim: #6B6560;
+    --line: rgba(139,47,47,0.14); --ok: #3F7A3F;
+  }
+  html.dark {
+    --accent: #C4A24E; --accent-soft: rgba(196,162,78,0.08);
+    --bg: #0B0B10; --card: #15151C; --card-strong: #1C1C25;
+    --text: #E4E0D8; --text-mid: #BDB8AF; --text-dim: #8A857E;
+    --line: rgba(196,162,78,0.16); --ok: #6FBF6F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Source Serif 4', Georgia, serif; font-size: clamp(16px, 1.15vw, 22px);
+    overflow: hidden;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .mono { font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .home { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); height: 100vh; }
+  .board { display: flex; flex-direction: column; padding: 2.2vh 2.4vw 1.6vh; gap: 2vh; min-height: 0; border-right: 1px solid var(--line); }
+  .chat { min-width: 0; min-height: 0; }
+  .chat iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+
+  .brand { display: flex; align-items: center; gap: 0.6em; color: var(--text-dim); font-size: 0.7em; }
+  .brand svg { width: 1.6em; height: 1.6em; }
+
+  .clock { display: flex; align-items: baseline; gap: 0.4em; line-height: 1; }
+  #time { font-family: 'Playfair Display', serif; font-size: clamp(64px, 7.4vw, 150px); font-weight: 400; letter-spacing: -0.01em; }
+  #ampm { font-family: 'Playfair Display', serif; font-size: clamp(26px, 2.6vw, 54px); color: var(--text-mid); }
+  #date { font-size: clamp(26px, 2.3vw, 46px); font-weight: 500; margin-top: 0.4vh; }
+  #greeting { font-size: clamp(18px, 1.4vw, 28px); color: var(--text-mid); margin-top: 0.6vh; }
+
+  .next-row { display: grid; grid-template-columns: repeat(var(--cards, 2), minmax(0, 1fr)); gap: 1.2vw; }
+  .next-row:empty { display: none; }
+  .next-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.1em 1.2em; }
+  .next-card.soon { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .next-card .label { font-size: 0.68em; color: var(--accent); }
+  .next-card .when { font-size: 1.45em; font-weight: 600; margin-top: 0.35em; line-height: 1.2; }
+  .next-card .until { font-size: 1.15em; color: var(--accent); font-weight: 500; margin-top: 0.2em; line-height: 1.25; }
+  .next-card .place { color: var(--text-mid); margin-top: 0.35em; }
+
+  .lists { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.6vw; min-height: 0; flex: 1; }
+  .panel { overflow-y: auto; min-height: 0; padding-right: 0.3em; }
+  .panel h2 { font-size: 0.7em; color: var(--text-dim); font-weight: 500; margin-bottom: 0.6em; position: sticky; top: 0; background: var(--bg); padding-bottom: 0.2em; }
+  .items { list-style: none; display: flex; flex-direction: column; gap: 0.35em; }
+  .item { display: grid; grid-template-columns: 5.3em 1fr auto; gap: 0.6em; align-items: baseline; padding: 0.4em 0.6em; border-radius: 10px; }
+  .item .t { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .item .what { min-width: 0; }
+  .item .what small { display: block; color: var(--text-dim); font-size: 0.8em; line-height: 1.3; }
+  .item.now { background: var(--accent-soft); outline: 1px solid var(--accent); }
+  .item.now .badge { color: var(--accent); }
+  .item.past { opacity: 0.45; }
+  .badge { font-size: 0.62em; color: var(--text-dim); }
+  .day-head { font-weight: 600; margin: 0.9em 0 0.2em 0.7em; color: var(--text-mid); }
+  .day-head:first-child { margin-top: 0; }
+  .empty { color: var(--text-mid); line-height: 1.5; padding: 0.4em 0.7em; }
+
+  .foot { display: flex; gap: 1.4em; align-items: center; font-size: 0.72em; color: var(--text-dim); flex-wrap: wrap; }
+  .foot a, .foot button { color: var(--text-dim); background: none; border: 0; text-decoration: none; padding: 0.3em 0; }
+  .foot a:hover, .foot button:hover { color: var(--accent); }
+  .foot .spacer { flex: 1; }
+
+  /* Reminder */
+  .alert { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .alert[hidden] { display: none; }
+  .alert-card { background: var(--bg); border: 3px solid var(--accent); border-radius: 22px; padding: 3.2em 3.6em; text-align: center; width: min(92vw, 44em); box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
+  .alert-card .label { color: var(--accent); font-size: 0.85em; }
+  .alert-card .title { font-family: 'Playfair Display', serif; font-size: clamp(40px, 4vw, 76px); margin-top: 0.2em; line-height: 1.1; }
+  .alert-card .until { font-size: clamp(28px, 2.4vw, 46px); color: var(--accent); font-weight: 600; margin-top: 0.4em; }
+  .alert-card .detail { font-size: clamp(20px, 1.6vw, 30px); color: var(--text-mid); margin-top: 0.5em; }
+  .alert-card .note { font-size: clamp(18px, 1.3vw, 24px); margin-top: 0.8em; }
+  .alert-card button { margin-top: 1.4em; font-size: clamp(24px, 2vw, 36px); padding: 0.55em 2.4em; border-radius: 14px; border: 0; background: var(--accent); color: var(--bg); font-weight: 600; }
+
+  /* Editor */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 40; }
+  .modal[hidden] { display: none; }
+  .sheet { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; width: min(94vw, 46em); max-height: 90vh; display: flex; flex-direction: column; }
+  .sheet header { display: flex; align-items: center; justify-content: space-between; padding: 1em 1.3em; border-bottom: 1px solid var(--line); }
+  .sheet header h3 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 1.4em; }
+  .sheet .body { overflow-y: auto; padding: 1em 1.3em 1.3em; }
+  .btn { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 0.45em 1em; }
+  .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+  .btn.danger { color: #B03A3A; }
+  .btn.link { background: none; border: 0; padding: 0.3em 0.4em; color: var(--text-dim); }
+  .entries { list-style: none; display: flex; flex-direction: column; gap: 0.4em; margin: 0.6em 0 1em; }
+  .entry { display: flex; align-items: center; gap: 0.8em; padding: 0.55em 0.8em; background: var(--card); border-radius: 10px; }
+  .entry .desc { flex: 1; min-width: 0; }
+  .entry .desc small { display: block; color: var(--text-dim); }
+  .form { display: grid; gap: 0.9em; }
+  .form label { display: grid; gap: 0.3em; font-size: 0.9em; color: var(--text-mid); }
+  .form input[type=text], .form input[type=date], .form input[type=time], .form select {
+    font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.45em 0.6em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.4em; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 0.3em 0.9em; }
+  .chip[aria-pressed=true] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9em; }
+  .form-actions { display: flex; gap: 0.6em; justify-content: flex-end; }
+  .error { color: #B03A3A; min-height: 1.2em; }
+
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .home { grid-template-columns: 1fr; height: auto; }
+    .board { border-right: 0; }
+    .chat { height: 90vh; }
+  }
+</style>
+</head>
+<body>
+<main class="home">
+  <section class="board" aria-label="Today">
+    <div class="brand mono">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#C4A24E"/><rect x="46" y="22" width="8" height="56" rx="2" fill="#0B0B10"/><rect x="26" y="38" width="48" height="8" rx="2" fill="#0B0B10"/></svg>
+      TrueCatholic AI
+    </div>
+    <div>
+      <div class="clock"><span id="time">–</span><span id="ampm"></span></div>
+      <div id="date"></div>
+      <div id="greeting"></div>
+    </div>
+    <div class="next-row" id="nextRow"></div>
+    <div class="lists">
+      <section class="panel today"><h2 class="mono">Today</h2><ul class="items" id="todayList"></ul></section>
+      <section class="panel week"><h2 class="mono">Coming up</h2><div id="weekList"></div></section>
+    </div>
+    <div class="foot mono">
+      <a id="readingsLink" href="https://bible.usccb.org/bible/readings" target="_blank" rel="noopener">Today's readings</a>
+      <span class="spacer"></span>
+      <button id="fullBtn" type="button">Full screen</button>
+      <button id="editBtn" type="button">Edit schedule</button>
+    </div>
+  </section>
+  <section class="chat" aria-label="Talk to TrueCatholic AI">
+    <iframe id="chatFrame" src="/app" title="TrueCatholic AI chat" allow="microphone; clipboard-write"></iframe>
+  </section>
+</main>
+
+<div class="alert" id="alert" hidden role="alertdialog" aria-modal="true" aria-labelledby="alertTitle">
+  <div class="alert-card">
+    <div class="label mono" id="alertLabel"></div>
+    <div class="title" id="alertTitle"></div>
+    <div class="until" id="alertUntil"></div>
+    <div class="detail" id="alertDetail"></div>
+    <div class="note" id="alertNote"></div>
+    <button id="alertOk" type="button">Got it</button>
+  </div>
+</div>
+
+<div class="modal" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+  <div class="sheet">
+    <header><h3 id="editorTitle">Schedule</h3><button class="btn link" id="editorClose" type="button">Close</button></header>
+    <div class="body" id="editorBody"></div>
+  </div>
+</div>
+
+<script>
+// =============== CONFIG ===============
+const SUPABASE_URL = 'https://gowufpcyhaafczfkikwg.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_LeVyVkPTL4Afi4hshxcLdA_6jjwz-B4';
+// Branch previews (*.truecatholicai.pages.dev) talk to the dev worker.
+const API_BASE = /\.truecatholicai\.pages\.dev$/.test(location.hostname)
+  ? 'https://truecatholic-api-dev.truecatholicai.workers.dev'
+  : 'https://api.truecatholicai.org';
+// The chat iframe (app.html) refreshes the session; this page only reads it.
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { autoRefreshToken: false, persistSession: true, detectSessionInUrl: false }
+});
+
+const KIND_LABEL = { mass: 'Mass', confession: 'Confession', adoration: 'Adoration', prayer: 'Prayer', appointment: 'Appointment', other: 'Reminder' };
+const KINDS = Object.keys(KIND_LABEL);
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const REMIND_CHOICES = [[null, 'No reminder'], [0, 'At the time'], [15, '15 minutes before'], [30, '30 minutes before'], [45, '45 minutes before'], [60, '1 hour before'], [90, '1½ hours before'], [120, '2 hours before'], [180, '3 hours before']];
+const MIN = 60000;
+const ALERT_GRACE_MS = 10 * MIN;      // a reminder still shows this long after the start
+const CHIME_EVERY_MS = 3 * MIN;       // repeat the chime while a reminder is up...
+const CHIME_TIMES = 3;                // ...this many times at most
+
+// =============== THEME ===============
+// Light unless the person chose dark in the app; written back so the chat matches.
+(function () {
+  let t = null;
+  try { t = localStorage.getItem('tc-theme'); } catch (e) {}
+  if (!t) { t = 'light'; try { localStorage.setItem('tc-theme', 'light'); } catch (e) {} }
+  if (t === 'dark') { document.documentElement.classList.add('dark'); document.getElementById('themeColorMeta').content = '#0B0B10'; }
+})();
+
+// =============== STATE ===============
+let session = null;
+let reminders = null;          // null = not loaded yet
+let status = 'loading';        // loading | signed-out | ready | unavailable | error
+let firstName = '';
+let sessionChecked = false;
+let alertShowing = null;       // occurrence key
+let chimeCount = 0, lastChimeAt = 0;
+const loadedDay = dayKey(new Date());
+
+// =============== HELPERS ===============
+function pad(n) { return String(n).padStart(2, '0'); }
+function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function fmtTime(d) { return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
+function fmtHHMM(hhmm) { const [h, m] = hhmm.split(':').map(Number); return fmtTime(new Date(2000, 0, 1, h, m)); }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+function ongoingMs(r) { return (r.kind === 'prayer' ? 20 : 60) * MIN; }
+
+// Every occurrence from yesterday through `days` days ahead, in local time.
+function occurrences(list, now, days) {
+  const out = [];
+  const base = startOfDay(now);
+  for (let i = -1; i <= days; i++) {
+    const day = addDays(base, i);
+    const key = dayKey(day);
+    for (const r of list) {
+      const on = r.weekdays ? r.weekdays.indexOf(day.getDay()) !== -1 : r.on_date === key;
+      if (!on) continue;
+      const [h, m] = r.at_time.split(':').map(Number);
+      const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
+      out.push({ r, start, day: key, key: r.id + '|' + key + '|' + r.at_time });
+    }
+  }
+  return out.sort((a, b) => a.start - b.start || a.r.title.localeCompare(b.r.title));
+}
+
+function whenText(start, now) {
+  const diffDays = Math.round((startOfDay(start) - startOfDay(now)) / 86400000);
+  const t = fmtTime(start);
+  if (diffDays === 0) return 'Today at ' + t;
+  if (diffDays === 1) return 'Tomorrow at ' + t;
+  if (diffDays > 1 && diffDays < 7) return DAY_NAMES[start.getDay()] + ' at ' + t;
+  return start.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' at ' + t;
+}
+
+// "in 29 minutes" up to 12 hours ahead, else null.
+function untilText(start, now) {
+  const ms = start - now;
+  if (ms <= 0) {
+    const ago = Math.floor(-ms / MIN);
+    return ago < 1 ? 'Starting now' : 'Started ' + plural(ago, 'minute') + ' ago';
+  }
+  const mins = Math.ceil(ms / MIN);
+  if (mins < 60) return 'Starts in ' + plural(mins, 'minute');
+  if (mins < 12 * 60) {
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return 'Starts in ' + plural(h, 'hour') + (m ? ' ' + plural(m, 'minute') : '');
+  }
+  return null;
+}
+
+function placeLine(r) { return [r.place, r.note].filter(Boolean).join(' · '); }
+
+// =============== ACKNOWLEDGED REMINDERS ===============
+function loadAcks() {
+  let a = {};
+  try { a = JSON.parse(localStorage.getItem('tc-home-acks') || '{}') || {}; } catch (e) {}
+  const cutoff = Date.now() - 3 * 86400000;
+  Object.keys(a).forEach(k => { if (a[k] < cutoff) delete a[k]; });
+  return a;
+}
+let acks = loadAcks();
+function ack(key) { acks[key] = Date.now(); try { localStorage.setItem('tc-home-acks', JSON.stringify(acks)); } catch (e) {} }
+
+// =============== CHIME ===============
+let audioCtx = null;
+function audio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function chime() {
+  const ctx = audio();
+  if (!ctx) return;
+  const t0 = ctx.currentTime + 0.05;
+  [[784, 0], [659.25, 0.7], [784, 1.6], [659.25, 2.3]].forEach(([f, at]) => {
+    [[1, 0.22], [2.76, 0.05]].forEach(([mult, vol]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f * mult;
+      g.gain.setValueAtTime(0.0001, t0 + at);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + at + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 2.4);
+      o.connect(g).connect(ctx.destination);
+      o.start(t0 + at); o.stop(t0 + at + 2.5);
+    });
+  });
+}
+// Browsers may hold sound until the first click or key press.
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => audio(), { passive: true }));
+
+// =============== API ===============
+async function api(method, p, body) {
+  const { data } = await sb.auth.getSession();
+  const s = data && data.session;
+  if (!s) { const e = new Error('Please sign in first.'); e.status = 401; throw e; }
+  const res = await fetch(API_BASE + p, {
+    method,
+    headers: { 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(out.error || 'Something went wrong. Try again.'); e.status = res.status; e.code = out.code; throw e; }
+  return out;
+}
+
+function cacheKey() { return 'tc-home-reminders:' + (session ? session.user.id : ''); }
+
+async function loadReminders() {
+  if (!session) return;
+  try {
+    const out = await api('GET', '/reminders');
+    reminders = out.reminders || [];
+    status = 'ready';
+    try { localStorage.setItem(cacheKey(), JSON.stringify(reminders)); } catch (e) {}
+  } catch (e) {
+    if (e.status === 401) { status = 'signed-out'; }
+    else if (e.code === 'unavailable') { status = 'unavailable'; }
+    else if (reminders === null) {
+      // Offline or the API is down: show the last schedule we had.
+      try { reminders = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch (x) {}
+      status = reminders ? 'ready' : 'error';
+    }
+  }
+  render();
+}
+
+async function loadName() {
+  firstName = '';
+  if (!session) return;
+  try {
+    const { data } = await sb.from('profiles').select('display_name').eq('id', session.user.id).maybeSingle();
+    const n = (data && data.display_name || '').trim();
+    firstName = n ? n.split(/\s+/)[0] : '';
+  } catch (e) {}
+}
+
+// The chat iframe signs in and out; follow it.
+async function checkSession() {
+  let s = null;
+  try { s = (await sb.auth.getSession()).data.session; } catch (e) {}
+  const was = session ? session.user.id : null, is = s ? s.user.id : null;
+  session = s;
+  if (was === is && sessionChecked) return;
+  sessionChecked = true;
+  reminders = null;
+  if (!s) { status = 'signed-out'; firstName = ''; render(); return; }
+  status = 'loading';
+  try { reminders = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); if (reminders) status = 'ready'; } catch (e) {}
+  render();
+  await loadName();
+  await loadReminders();
+}
+
+// =============== RENDER ===============
+function renderClock(now) {
+  const parts = fmtTime(now).split(' ');
+  document.getElementById('time').textContent = parts[0];
+  document.getElementById('ampm').textContent = parts[1] || '';
+  document.getElementById('date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const h = now.getHours();
+  const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = part + (firstName ? ', ' + firstName : '') + '.';
+  const link = document.getElementById('readingsLink');
+  const mmddyy = pad(now.getMonth() + 1) + pad(now.getDate()) + String(now.getFullYear()).slice(2);
+  const href = 'https://bible.usccb.org/bible/readings/' + mmddyy + '.cfm';
+  if (link.href !== href) link.href = href;
+}
+
+function message(text) {
+  const nextRow = document.getElementById('nextRow');
+  nextRow.replaceChildren();
+  document.getElementById('todayList').replaceChildren(el('li', 'empty', text));
+  document.getElementById('weekList').replaceChildren();
+}
+
+function render() {
+  const now = new Date();
+  renderClock(now);
+  if (status === 'signed-out') return message('Sign in on the right to see your schedule.');
+  if (status === 'unavailable') return message('Your schedule isn’t available yet.');
+  if (status === 'error') return message('Couldn’t load your schedule. It will try again in a few minutes.');
+  if (!reminders) return message('Loading your schedule…');
+  if (!reminders.length) return message('No schedule yet. Choose “Edit schedule” below to add Mass and Confession times.');
+
+  const occs = occurrences(reminders, now, 7);
+  const upcoming = occs.filter(o => o.start > now);
+
+  // Next Mass / Next Confession / next anything else within the week.
+  const nextRow = document.getElementById('nextRow');
+  nextRow.replaceChildren();
+  const cards = [];
+  const nextOf = pred => upcoming.find(pred);
+  const m = nextOf(o => o.r.kind === 'mass'); if (m) cards.push(['Next Mass', m]);
+  const c = nextOf(o => o.r.kind === 'confession'); if (c) cards.push(['Next Confession', c]);
+  const other = nextOf(o => o.r.kind !== 'mass' && o.r.kind !== 'confession' && o.r.kind !== 'prayer' && o.start - now < 24 * 60 * MIN);
+  if (other) cards.push(['Next: ' + KIND_LABEL[other.r.kind], other]);
+  nextRow.style.setProperty('--cards', String(Math.max(cards.length, 2)));
+  cards.forEach(([label, o]) => {
+    const card = el('article', 'next-card');
+    const until = untilText(o.start, now);
+    if (o.start - now <= 60 * MIN) card.classList.add('soon');
+    card.append(el('div', 'label mono', label));
+    if (o.r.title !== KIND_LABEL[o.r.kind]) card.append(el('div', 'place', o.r.title));
+    card.append(el('div', 'when', whenText(o.start, now)));
+    if (until) card.append(el('div', 'until', until));
+    const pl = placeLine(o.r); if (pl) card.append(el('div', 'place', pl));
+    nextRow.append(card);
+  });
+
+  // Today
+  const todayKey = dayKey(now);
+  const today = occs.filter(o => o.day === todayKey);
+  const tl = document.getElementById('todayList');
+  tl.replaceChildren();
+  if (!today.length) tl.append(el('li', 'empty', 'Nothing on the schedule today.'));
+  today.forEach(o => {
+    const li = el('li', 'item');
+    const isNow = o.start <= now && now - o.start < ongoingMs(o.r);
+    if (isNow) li.classList.add('now'); else if (o.start < now) li.classList.add('past');
+    li.append(el('span', 't', fmtTime(o.start)));
+    const what = el('span', 'what', o.r.title);
+    const pl = placeLine(o.r); if (pl) what.append(el('small', '', pl));
+    li.append(what);
+    li.append(el('span', 'badge mono', isNow ? 'Now' : (o.start > now && o.start - now <= 60 * MIN ? 'Soon' : '')));
+    tl.append(li);
+  });
+
+  // Coming up: the next six days, grouped by day.
+  const wl = document.getElementById('weekList');
+  wl.replaceChildren();
+  const later = occs.filter(o => o.day > todayKey);
+  if (!later.length) wl.append(el('div', 'empty', 'Nothing else this week.'));
+  let lastDay = null, ul = null;
+  later.forEach(o => {
+    if (o.day !== lastDay) {
+      lastDay = o.day;
+      const diff = Math.round((startOfDay(o.start) - startOfDay(now)) / 86400000);
+      wl.append(el('div', 'day-head', diff === 1
+        ? 'Tomorrow, ' + DAY_NAMES[o.start.getDay()]
+        : o.start.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })));
+      ul = el('ul', 'items'); wl.append(ul);
+    }
+    const li = el('li', 'item');
+    li.append(el('span', 't', fmtTime(o.start)));
+    const what = el('span', 'what', o.r.title);
+    const pl = placeLine(o.r); if (pl) what.append(el('small', '', pl));
+    li.append(what, el('span', 'badge'));
+    ul.append(li);
+  });
+
+  checkAlerts(occs, now);
+}
+
+// =============== REMINDERS ON SCREEN ===============
+function dueAlert(occs, now) {
+  return occs.find(o => o.r.remind_minutes !== null && o.r.remind_minutes !== undefined && !acks[o.key]
+    && now >= o.start - o.r.remind_minutes * MIN && now - o.start < ALERT_GRACE_MS);
+}
+
+function checkAlerts(occs, now) {
+  const box = document.getElementById('alert');
+  const due = dueAlert(occs, now);
+  if (!due) { if (alertShowing) { box.hidden = true; alertShowing = null; } return; }
+  if (alertShowing !== due.key) {
+    alertShowing = due.key; chimeCount = 0; lastChimeAt = 0;
+    box.hidden = false;
+    document.getElementById('alertOk').focus();
+  }
+  document.getElementById('alertLabel').textContent = due.r.title === KIND_LABEL[due.r.kind] ? 'Reminder' : KIND_LABEL[due.r.kind];
+  document.getElementById('alertTitle').textContent = due.r.title;
+  document.getElementById('alertUntil').textContent = untilText(due.start, now) || whenText(due.start, now);
+  document.getElementById('alertDetail').textContent = fmtTime(due.start) + (due.r.place ? ' at ' + due.r.place : '');
+  document.getElementById('alertNote').textContent = due.r.note || '';
+  if (chimeCount < CHIME_TIMES && Date.now() - lastChimeAt >= CHIME_EVERY_MS) { chimeCount++; lastChimeAt = Date.now(); chime(); }
+}
+
+document.getElementById('alertOk').addEventListener('click', () => {
+  if (alertShowing) ack(alertShowing);
+  alertShowing = null;
+  document.getElementById('alert').hidden = true;
+  render();
+});
+
+// =============== EDITOR ===============
+const editor = document.getElementById('editor');
+const editorBody = document.getElementById('editorBody');
+document.getElementById('editBtn').addEventListener('click', openEditor);
+document.getElementById('editorClose').addEventListener('click', () => { editor.hidden = true; });
+editor.addEventListener('click', e => { if (e.target === editor) editor.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !editor.hidden) editor.hidden = true; });
+
+function describe(r) {
+  const days = r.weekdays
+    ? (r.weekdays.length === 7 ? 'Every day' : r.weekdays.map(d => DAY_SHORT[d]).join(', '))
+    : new Date(r.on_date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  const remind = REMIND_CHOICES.find(c => c[0] === r.remind_minutes);
+  return { line: days + ' · ' + fmtHHMM(r.at_time) + ' · ' + r.title, sub: [r.place, remind ? remind[1] : ''].filter(Boolean).join(' · ') };
+}
+
+function openEditor() {
+  if (!session) { alert('Sign in on the right first.'); return; }
+  editor.hidden = false;
+  renderEntries();
+}
+
+function renderEntries(errorText) {
+  editorBody.replaceChildren();
+  if (status === 'unavailable') { editorBody.append(el('p', 'empty', 'The schedule isn’t available yet.')); return; }
+  const add = el('button', 'btn primary', 'Add to schedule'); add.type = 'button';
+  add.addEventListener('click', () => renderForm(null));
+  editorBody.append(add);
+  if (errorText) editorBody.append(el('p', 'error', errorText));
+  const list = (reminders || []).slice().sort((a, b) =>
+    (a.weekdays ? 0 : 1) - (b.weekdays ? 0 : 1) || (a.on_date || '').localeCompare(b.on_date || '') || a.at_time.localeCompare(b.at_time));
+  const ul = el('ul', 'entries');
+  if (!list.length) ul.append(el('li', 'empty', 'Nothing on the schedule yet.'));
+  list.forEach(r => {
+    const d = describe(r);
+    const li = el('li', 'entry');
+    const desc = el('div', 'desc', d.line); if (d.sub) desc.append(el('small', '', d.sub));
+    const edit = el('button', 'btn', 'Edit'); edit.type = 'button'; edit.addEventListener('click', () => renderForm(r));
+    const del = el('button', 'btn danger', 'Delete'); del.type = 'button';
+    del.addEventListener('click', async () => {
+      if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Delete it?'; return; }
+      del.disabled = true;
+      try { await api('DELETE', '/reminders/' + r.id); reminders = reminders.filter(x => x.id !== r.id); render(); renderEntries(); }
+      catch (e) { renderEntries(e.message); }
+    });
+    li.append(desc, edit, del);
+    ul.append(li);
+  });
+  editorBody.append(ul);
+}
+
+function renderForm(r) {
+  const isNew = !r;
+  const v = r ? Object.assign({}, r) : { kind: 'mass', title: '', place: '', weekdays: [0], on_date: null, at_time: '', remind_minutes: 45, note: '' };
+  let repeat = v.weekdays ? 'weekly' : 'once';
+  let days = new Set(v.weekdays || []);
+  let kind = v.kind;
+  editorBody.replaceChildren();
+  const form = el('form', 'form');
+
+  const kindRow = el('div', 'chips');
+  KINDS.forEach(k => {
+    const b = el('button', 'chip', KIND_LABEL[k]); b.type = 'button'; b.setAttribute('aria-pressed', String(k === kind));
+    b.addEventListener('click', () => {
+      const oldDefault = KIND_LABEL[kind];
+      kind = k;
+      kindRow.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      if (!title.value.trim() || title.value.trim() === oldDefault) title.value = KIND_LABEL[k];
+    });
+    kindRow.append(b);
+  });
+  const kindLabel = el('label'); kindLabel.append('What', kindRow);
+
+  const title = el('input'); title.type = 'text'; title.maxLength = 80; title.value = v.title || KIND_LABEL[kind];
+  const titleLabel = el('label'); titleLabel.append('Title', title);
+  const place = el('input'); place.type = 'text'; place.maxLength = 120; place.value = v.place || ''; place.placeholder = 'For example, Most Holy Redeemer';
+  const placeLabel = el('label'); placeLabel.append('Where', place);
+
+  const repeatRow = el('div', 'chips');
+  const weeklyBtn = el('button', 'chip', 'Every week'); weeklyBtn.type = 'button';
+  const onceBtn = el('button', 'chip', 'One time'); onceBtn.type = 'button';
+  repeatRow.append(weeklyBtn, onceBtn);
+  const repeatLabel = el('label'); repeatLabel.append('Repeats', repeatRow);
+
+  const dayRow = el('div', 'chips');
+  DAY_SHORT.forEach((name, i) => {
+    const b = el('button', 'chip', name); b.type = 'button'; b.setAttribute('aria-pressed', String(days.has(i)));
+    b.addEventListener('click', () => { days.has(i) ? days.delete(i) : days.add(i); b.setAttribute('aria-pressed', String(days.has(i))); });
+    dayRow.append(b);
+  });
+  const dayLabel = el('label'); dayLabel.append('On', dayRow);
+  const date = el('input'); date.type = 'date'; date.value = v.on_date || dayKey(new Date());
+  const dateLabel = el('label'); dateLabel.append('Date', date);
+
+  function syncRepeat() {
+    weeklyBtn.setAttribute('aria-pressed', String(repeat === 'weekly'));
+    onceBtn.setAttribute('aria-pressed', String(repeat === 'once'));
+    dayLabel.hidden = repeat !== 'weekly'; dateLabel.hidden = repeat !== 'once';
+  }
+  weeklyBtn.addEventListener('click', () => { repeat = 'weekly'; syncRepeat(); });
+  onceBtn.addEventListener('click', () => { repeat = 'once'; syncRepeat(); });
+
+  const time = el('input'); time.type = 'time'; time.required = true; time.value = v.at_time || '';
+  const timeLabel = el('label'); timeLabel.append('Time', time);
+  const remind = el('select');
+  REMIND_CHOICES.forEach(([val, text], i) => { const o = el('option', '', text); o.value = String(i); if (val === v.remind_minutes) o.selected = true; remind.append(o); });
+  const remindLabel = el('label'); remindLabel.append('Remind on screen', remind);
+  const row = el('div', 'row2'); row.append(timeLabel, remindLabel);
+
+  const note = el('input'); note.type = 'text'; note.maxLength = 300; note.value = v.note || ''; note.placeholder = 'Optional';
+  const noteLabel = el('label'); noteLabel.append('Note', note);
+
+  const err = el('p', 'error');
+  const actions = el('div', 'form-actions');
+  const cancel = el('button', 'btn', 'Cancel'); cancel.type = 'button'; cancel.addEventListener('click', () => renderEntries());
+  const save = el('button', 'btn primary', isNew ? 'Add' : 'Save'); save.type = 'submit';
+  actions.append(cancel, save);
+
+  form.append(kindLabel, titleLabel, placeLabel, repeatLabel, dayLabel, dateLabel, row, noteLabel, err, actions);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    err.textContent = '';
+    if (repeat === 'weekly' && !days.size) { err.textContent = 'Choose at least one day.'; return; }
+    if (!time.value) { err.textContent = 'Choose a time.'; return; }
+    const body = {
+      kind, title: title.value, place: place.value, note: note.value,
+      weekdays: repeat === 'weekly' ? Array.from(days).sort((a, b) => a - b) : null,
+      on_date: repeat === 'once' ? date.value : null,
+      at_time: time.value.slice(0, 5),
+      remind_minutes: REMIND_CHOICES[Number(remind.value)][0]
+    };
+    save.disabled = true;
+    try {
+      const out = isNew ? await api('POST', '/reminders', body) : await api('PATCH', '/reminders/' + r.id, body);
+      reminders = (reminders || []).filter(x => x.id !== out.reminder.id).concat([out.reminder]);
+      try { localStorage.setItem(cacheKey(), JSON.stringify(reminders)); } catch (x) {}
+      render(); renderEntries();
+    } catch (x) { err.textContent = x.message; save.disabled = false; }
+  });
+  syncRepeat();
+  editorBody.append(form);
+  title.focus();
+}
+
+// =============== FULL SCREEN ===============
+document.getElementById('fullBtn').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else document.documentElement.requestFullscreen().catch(() => {});
+});
+
+// =============== LOOP ===============
+// A fresh page each new day (after 3 a.m.), so the chat starts a new
+// conversation and any site update arrives. Not while something is typed or
+// a reminder is up.
+function chatBusy() {
+  try {
+    const d = document.getElementById('chatFrame').contentDocument;
+    const box = d && d.querySelector('textarea');
+    return !!(box && box.value.trim());
+  } catch (e) { return false; }
+}
+function maybeNewDay() {
+  const now = new Date();
+  if (dayKey(now) !== loadedDay && now.getHours() >= 3 && !alertShowing && editor.hidden && !chatBusy()) location.reload();
+}
+
+let lastMinute = -1;
+setInterval(() => {
+  const now = new Date();
+  renderClock(now);
+  if (now.getMinutes() !== lastMinute || alertShowing) { lastMinute = now.getMinutes(); render(); }
+}, 1000);
+setInterval(checkSession, 10000);
+setInterval(loadReminders, 5 * MIN);
+setInterval(maybeNewDay, MIN);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkSession(); loadReminders(); render(); } });
+
+render();
+checkSession();
+</script>
+</body>
+</html>
