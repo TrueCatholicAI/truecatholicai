@@ -655,7 +655,7 @@ function renderWeek(occs, now) {
       const sun = isSundayMass(o), daily = o.r.kind === 'mass' && !sun;
       const ev = el('div', 'wk-ev ' + (sun ? 'sun-mass' : daily ? 'daily' : 'kind-' + o.r.kind));
       if (o.start < now && now - o.start >= ongoingMs(o.r)) ev.classList.add('past');
-      const label = sun ? (dow === 6 ? 'Vigil Mass' : 'Sunday Mass') : o.r.title;
+      const label = sun ? (dow === 6 ? 'Vigil Mass' : 'Sunday Mass') : daily ? 'Daily Mass' : o.r.title;
       ev.title = label + ' at ' + fmtTime(o.start) + (o.r.place ? ', ' + o.r.place : '');
       ev.append(weekTime(o.start), el('span', 'wk-what', label));
       cell.append(ev);
