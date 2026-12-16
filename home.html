@@ -64,10 +64,15 @@
   .orders { grid-area: orders; text-align: center; padding: 0 1em 0.3em; }
   .verse { font-family: 'Playfair Display', serif; font-size: clamp(20px, 1.45vw, 30px); line-height: 1.35; max-width: 42em; margin: 0 auto; }
   .verse-ref { font-size: 0.66em; color: var(--text-dim); margin-top: 0.5em; }
-  .semper { display: block; color: var(--text-mid); margin-top: 0.4em; }
-  /* What Confirmation is, in the Church's words, under the soldier line. */
-  .confirm { font-size: 0.8em; color: var(--text-dim); line-height: 1.4; max-width: 60em; margin: 0.3em auto 0; }
-  .confirm .verse-ref { display: inline; margin-left: 0.6em; font-size: 0.82em; white-space: nowrap; }
+  .semper { display: block; position: relative; color: var(--text-mid); margin-top: 0.4em; }
+  /* What Confirmation is, in the Church's words: behind the "i" after the
+     soldier line, shown on hover or on a click. */
+  .info-btn { width: 1.45em; height: 1.45em; margin-left: 0.5em; vertical-align: 0.05em; border: 1px solid var(--sun-line); border-radius: 50%; background: none; color: var(--gold); font-family: 'Playfair Display', serif; font-weight: 700; font-size: 0.95em; line-height: 1; display: inline-grid; place-items: center; }
+  .info-btn:hover, .info.open .info-btn { background: var(--sun-soft); }
+  .confirm { position: absolute; z-index: 20; top: calc(100% + 0.7em); left: 50%; transform: translateX(-50%); width: min(34em, calc(100vw - 2em)); padding: 0.9em 1.15em; background: var(--tile); border: 1px solid var(--sun-line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.18); color: var(--text-mid); line-height: 1.45; text-align: center; visibility: hidden; opacity: 0; transition: opacity 0.12s; }
+  .confirm::before { content: ''; position: absolute; left: 0; right: 0; top: -0.9em; height: 0.9em; }
+  .info:hover:not(.shut) .confirm, .info.open .confirm { visibility: visible; opacity: 1; }
+  .confirm .verse-ref { display: block; margin-top: 0.45em; font-size: 0.78em; }
 
   /* The panel reads like the parish website: a heading, then one line per day
      ("Saturday: 5:00 PM (Vigil)"). A holy day spans the top; Sunday Mass and
@@ -207,7 +212,7 @@
     .dash { gap: 10px; padding: 4px 10px 10px; } .cards { gap: 10px; }
     #greeting { font-size: 32px; } .tb-links { font-size: 0.62em; gap: 1em; } .chat-head { padding: 0.8em 0.8em 0.65em; gap: 0.4em; }
     .tile:not(.chat):not(.plan) { padding: 0.8em 1.05em; }
-    .verse { font-size: 19px; } .verse-ref { margin-top: 0.35em; } .semper { margin-top: 0.25em; } .confirm { margin-top: 0.15em; }
+    .verse { font-size: 19px; } .verse-ref { margin-top: 0.35em; } .semper { margin-top: 0.25em; }
     .plan { padding: 1em 1.6em; gap: 0.9em 2.2em; } .sec.holy { padding-bottom: 0.8em; }
     .sec h3 { font-size: 1.25em; } .sec-sub { margin-top: 0.3em; } .lines { font-size: 1em; line-height: 1.55; margin-top: 0.25em; } .sec .until { font-size: 1em; margin-top: 0.1em; }
     #dateNum { font-size: 64px; } #dateMonth { font-size: 28px; } #dateDow { font-size: 21px; }
@@ -249,8 +254,7 @@
   <section class="orders" aria-label="Verse">
     <div class="verse" id="verse">“Put you on the armor of God, that you may be able to stand against the deceits of the devil.”</div>
     <div class="verse-ref mono" id="verseRef">Ephesians 6:11</div>
-    <small class="semper" id="semper">Your Confirmation made you a soldier of Jesus Christ. Semper fidelis.</small>
-    <p class="confirm" id="confirm">Confirmation gives you “a special strength of the Holy Spirit to spread and defend the faith … to confess the name of Christ boldly, and never to be ashamed of the Cross.”<span class="verse-ref mono">Catechism 1303</span></p>
+    <small class="semper"><span id="semper">Your Confirmation made you a soldier of Jesus Christ. Semper fidelis.</span><span class="info" id="confirmInfo"><button class="info-btn" id="confirmBtn" type="button" aria-label="What Confirmation gives you" aria-expanded="false" aria-controls="confirm">i</button><span class="confirm" id="confirm">Confirmation gives you “a special strength of the Holy Spirit to spread and defend the faith … to confess the name of Christ boldly, and never to be ashamed of the Cross.”<span class="verse-ref mono">Catechism 1303</span></span></span></small>
   </section>
 
   <div class="cards">
@@ -1158,8 +1162,22 @@ function renderForm(r, onSaved) {
   title.focus();
 }
 
-// =============== PRAYER, FULL SCREEN, KEYS ===============
-document.addEventListener('keydown', e => { if (e.key === 'Escape') editor.hidden = true; });
+// =============== CONFIRMATION NOTE, FULL SCREEN, KEYS ===============
+// The Catechism line opens on hover; a click pins it open or shuts it (and a
+// shut one stays shut until the pointer leaves). Escape or a click elsewhere
+// closes it.
+const confirmInfo = document.getElementById('confirmInfo');
+const confirmBtn = document.getElementById('confirmBtn');
+function setConfirm(open) {
+  confirmInfo.classList.toggle('open', open);
+  // Shut under the pointer: keep it shut until the pointer leaves.
+  confirmInfo.classList.toggle('shut', !open && confirmInfo.matches(':hover'));
+  confirmBtn.setAttribute('aria-expanded', String(open));
+}
+confirmBtn.addEventListener('click', () => setConfirm(!confirmInfo.classList.contains('open')));
+confirmInfo.addEventListener('mouseleave', () => confirmInfo.classList.remove('shut'));
+document.addEventListener('click', e => { if (!confirmInfo.contains(e.target)) setConfirm(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { editor.hidden = true; setConfirm(false); } });
 document.getElementById('fullBtn').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   else document.documentElement.requestFullscreen().catch(() => {});
